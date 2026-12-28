@@ -371,6 +371,14 @@ test.describe("B-1 開いて遊ぶ", { tag: "@boundary" }, () => {
   }
 });
 
+/** 失敗の案内とボタンだけが、スクロールせずに見えている。 @param {Page} page */
+async function expectOnlyFailure(page) {
+  await expect(page.getByRole("alert")).toContainText("読み込みに失敗しました");
+  await expect(page.getByRole("button", { name: "もう一度読み込む" })).toBeInViewport({ ratio: 1 });
+  await expect(page.getByText("読み込み中…")).toBeHidden();
+  await expect(page.getByRole("heading", { name: "dopa2048" })).toBeHidden();
+}
+
 test.describe("B-2 MicroPython を取得できない", { tag: "@boundary" }, () => {
   for (const [name, file, fail] of /** @type {const} */ ([
     ["通信が切れた", "**/micropython.wasm", { abort: true }],
@@ -383,8 +391,7 @@ test.describe("B-2 MicroPython を取得できない", { tag: "@boundary" }, () 
         return route.fulfill({ response: await route.fetch(), status: 500 });
       });
       await page.goto("./");
-      await expect(page.getByRole("alert")).toContainText("読み込みに失敗しました");
-      await expect(page.getByRole("heading", { name: "dopa2048" })).toBeHidden();
+      await expectOnlyFailure(page);
 
       await page.unroute(file);
       await page.getByRole("button", { name: "もう一度読み込む" }).click();
@@ -400,7 +407,7 @@ test.describe("B-3 JavaScript のファイルが届かない", { tag: "@boundary
     test(`${file} の取得に失敗すると、すぐに案内が出る`, async ({ page }) => {
       await page.route(file, (route) => route.abort());
       await page.goto("./");
-      await expect(page.getByRole("alert")).toContainText("読み込みに失敗しました");
+      await expectOnlyFailure(page);
 
       await page.unroute(file);
       await page.getByRole("button", { name: "もう一度読み込む" }).click();
@@ -417,7 +424,7 @@ test.describe("B-3 JavaScript のファイルが届かない", { tag: "@boundary
         route.fulfill({ contentType: "text/javascript", body }),
       );
       await page.goto("./");
-      await expect(page.getByRole("alert")).toContainText("読み込みに失敗しました");
+      await expectOnlyFailure(page);
     });
   }
 
@@ -426,11 +433,15 @@ test.describe("B-3 JavaScript のファイルが届かない", { tag: "@boundary
     await page.route("**/board-view.js", () => {});
     await page.goto("./", { waitUntil: "commit" });
     await expect(page.getByRole("status")).toHaveText("読み込み中…");
+    await expect(page.getByRole("status")).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole("alert")).toBeHidden();
+    await expect(page.getByRole("heading", { name: "dopa2048" })).toBeHidden();
 
-    await page.clock.runFor(59_000);
-    await expect(page.getByRole("status")).toBeVisible();
-    await page.clock.runFor(1_000);
-    await expect(page.getByRole("alert")).toContainText("読み込みに失敗しました");
+    // この時計は、実際の時間でも進むので、60 秒までに余裕を残す
+    await page.clock.runFor(50_000);
+    expect(await page.getByRole("alert").isVisible()).toBe(false);
+    await page.clock.runFor(10_000);
+    await expectOnlyFailure(page);
   });
 
   test("始まったあとは、60 秒を過ぎても、エラーが起きても変わらない", async ({ page }) => {
@@ -449,22 +460,17 @@ test.describe("B-3 JavaScript のファイルが届かない", { tag: "@boundary
 
 test.describe("B-4 記録と設定を残す", { tag: "@boundary" }, () => {
   test("開き直しても、ベストスコアと効果音の設定が残る", async ({ page }) => {
-    await page.goto("./");
+    await openWithFixedTiles(page);
     const best = page.getByRole("group", { name: "ベストスコア" });
     const sound = page.getByRole("button", { name: "効果音" });
     await expect(sound).toHaveAttribute("aria-pressed", "true");
     await sound.click();
-    // 点が入るまで動かす。左と下を交互に押すと、数回のうちに同じ数字が合体する
-    await expect(async () => {
-      await page.keyboard.press("ArrowLeft");
-      await page.keyboard.press("ArrowDown");
-      await expect(best).not.toHaveText(/スコア\s*0\s*$/, { timeout: 200 });
-    }).toPass();
-    const reached = await best.innerText();
+    await page.keyboard.press("ArrowLeft");
+    await expect(best).toHaveText(/スコア\s*4\s*$/);
 
     await page.reload();
     await expect(page.getByRole("group", { name: "スコア", exact: true })).toHaveText(/スコア\s*0\s*$/);
-    expect(await best.innerText()).toBe(reached);
+    await expect(best).toHaveText(/スコア\s*4\s*$/);
     await expect(sound).toHaveAttribute("aria-pressed", "false");
   });
 

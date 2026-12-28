@@ -1,5 +1,7 @@
 """配信するファイルの組み立てのテスト。一時フォルダーに小さなリポジトリを作り、本物のファイルを書く。"""
 
+import subprocess
+import sys
 from pathlib import Path
 
 import build_site
@@ -123,3 +125,24 @@ def test_build_refuses_an_output_that_is_a_file(tmp_path, capsys):
     assert build_site.main(["--root", str(tmp_path)]) == 1
     assert str(out) in capsys.readouterr().err
     assert out.read_text() == "mine"
+
+
+def test_folder_name_changes_with_same_length_content_and_with_file_names(tmp_path):
+    make_repository(tmp_path)
+    script = tmp_path / "web/js/app.js"
+    names = [app_folder(build(tmp_path))]
+    script.write_text("// APP")
+    names.append(app_folder(build(tmp_path)))
+    script.rename(script.with_name("apq.js"))
+    names.append(app_folder(build(tmp_path)))
+    assert len(set(names)) == 3
+
+
+def test_command_line_reports_the_result_as_the_exit_code(tmp_path):
+    make_repository(tmp_path)
+    command = [sys.executable, build_site.__file__, "--root", str(tmp_path)]
+    assert subprocess.run(command, check=False, timeout=60).returncode == 0
+    assert (tmp_path / "dist/index.html").is_file()
+    (tmp_path / "web/js/main.js").unlink()
+    failed = subprocess.run(command, check=False, timeout=60, capture_output=True)
+    assert failed.returncode == 1
