@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { startApp } from "../../web/js/app.js";
 import { installBrowser } from "./browser.js";
-import { createClock, createRandom, createStorage, loadParts, openPage, RULES } from "./helpers.js";
+import { createBrokenStorage, createClock, createRandom, createStorage, loadParts, openPage, RULES } from "./helpers.js";
 
 /** @typedef {import("../../web/js/types.js").AppDeps} AppDeps */
 
@@ -91,5 +91,33 @@ describe("W-2 失敗したら案内を出す", () => {
     expect(page.dataset.phase).toBe("failed");
     expect(tiles()).toEqual([]);
     expect(log).not.toHaveBeenCalled();
+  });
+});
+
+describe("W-3 保存した記録と設定で始める", () => {
+  const best = () => document.querySelector('[data-part="best"]')?.textContent;
+  const sound = () => document.querySelector('[data-part="sound"]')?.getAttribute("aria-pressed");
+
+  test.each([
+    ["保存した値", '{"version":1,"best":1234,"sound":false}', "1234", "false"],
+    ["初めて開いた", null, "0", "true"],
+    ["JSON でない", "{best", "0", "true"],
+    ["項目がない", "{}", "0", "true"],
+    ["型が違う", '{"best":"12","sound":"off"}', "0", "true"],
+    ["一方だけ型が違う", '{"best":-1,"sound":false}', "0", "false"],
+    ["配列", "[1]", "0", "true"],
+    ["null", "null", "0", "true"],
+  ])("%s", async (_, saved, expectedBest, expectedSound) => {
+    const storage = createStorage();
+    if (saved !== null) storage.setItem("dopa2048", saved);
+    await start({ storage }).done;
+    expect([best(), sound()]).toEqual([expectedBest, expectedSound]);
+  });
+
+  test("保存先を使えなくても始まる", async () => {
+    const { page, done } = start({ storage: createBrokenStorage() });
+    await done;
+    expect(page.dataset.phase).toBe("playing");
+    expect([best(), sound()]).toEqual(["0", "true"]);
   });
 });

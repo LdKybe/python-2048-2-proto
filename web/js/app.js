@@ -2,6 +2,7 @@
 import { newGame } from "./engine.js";
 import { mountGame } from "./game-screen.js";
 import { connectRules } from "./runtime.js";
+import { readSettings } from "./storage.js";
 
 /**
  * 読み込みが終わったらゲームを始め、`data-phase` を `playing` にする。失敗したら `failed` にする。
@@ -28,7 +29,7 @@ export async function startApp(root, { fetchParts, ...rest }) {
  * @param {Omit<import("./types.js").AppDeps, "fetchParts">} deps
  */
 function begin(root, handle, { storage, clock, random }) {
-  const settings = { best: 0, sound: true };
+  const settings = readSettings(storage);
   const first = newGame(handle, random, settings.best);
   const game = /** @type {HTMLElement} */ (root.querySelector("#game"));
   mountGame(game, { handle, first, settings, storage, clock, random });

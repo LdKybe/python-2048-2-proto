@@ -246,3 +246,37 @@ test.describe("B-3 JavaScript のファイルが届かない", { tag: "@boundary
     await expect(page.getByRole("alert")).toBeHidden();
   });
 });
+
+test.describe("B-4 記録と設定を残す", { tag: "@boundary" }, () => {
+  test("開き直しても、ベストスコアと効果音の設定が残る", async ({ page }) => {
+    await page.goto("./");
+    const best = page.getByRole("group", { name: "ベストスコア" });
+    const sound = page.getByRole("button", { name: "効果音" });
+    await expect(sound).toHaveAttribute("aria-pressed", "true");
+    await sound.click();
+    // 点が入るまで動かす。左と下を交互に押すと、数回のうちに同じ数字が合体する
+    await expect(async () => {
+      await page.keyboard.press("ArrowLeft");
+      await page.keyboard.press("ArrowDown");
+      await expect(best).not.toHaveText(/スコア\s*0\s*$/, { timeout: 200 });
+    }).toPass();
+    const reached = await best.innerText();
+
+    await page.reload();
+    await expect(page.getByRole("group", { name: "スコア", exact: true })).toHaveText(/スコア\s*0\s*$/);
+    expect(await best.innerText()).toBe(reached);
+    await expect(sound).toHaveAttribute("aria-pressed", "false");
+  });
+
+  test("保存先を参照するとエラーになるブラウザーでも遊べる", async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(window, "localStorage", {
+        get() {
+          throw new DOMException("denied", "SecurityError");
+        },
+      });
+    });
+    await page.goto("./");
+    await expect(page.locator(".tile")).toHaveCount(2);
+  });
+});
