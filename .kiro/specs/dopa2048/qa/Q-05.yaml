@@ -1,0 +1,37 @@
+id: 'Q-05'
+interview: 'dopa2048'
+title: '2048 を作ったあと'
+status: open
+select: single
+background: |
+  決めたいこと: 2048 のタイルを作ったあと、ゲームをどうするか。
+
+  今の状態:
+  - 2048 のタイルを作ることがゲームの目標。
+  - 元の 2048 では、達成の画面が出たあと、続けるか最初からやり直すかを選べる。
+question: |
+  2048 を作ったあと、ゲームをどうしますか。
+why: |
+  達成したあとに、さらに大きな数字と高いスコアを目指せるかどうかが変わります。
+choices:
+- id: A
+  recommended: true
+  text: |
+    達成を祝う画面で、続けるか最初からやり直すかを選べる。途中で一度、手が止まる。
+- id: B
+  recommended: false
+  text: |
+    短い演出だけを出し、止めずに続ける。流れは途切れない。達成した区切りは弱くなる。
+- id: C
+  recommended: false
+  text: |
+    達成したところで終わる。区切りがはっきりする。4096 以上は目指せない。
+recommendation: |
+  A。達成感を味わえて、もっと高いスコアも狙えます。
+answer:
+  selected: []
+  text: ''
+conclusion: ''
+affects: ''
+changed_by: ''
+history: []

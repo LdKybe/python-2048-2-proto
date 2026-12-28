@@ -1,0 +1,37 @@
+id: 'Q-07'
+interview: 'dopa2048'
+title: '合体したときの演出'
+status: open
+select: single
+background: |
+  決めたいこと: タイルが合体したときの演出を、どのくらい派手にするか。
+
+  今の状態:
+  - 演出は、タイルの動きや光など、画面上の変化のこと。音は別の質問で聞く。
+  - 元の 2048 は、合体したタイルが一瞬大きくなり、増えた点数が浮かぶだけ。
+question: |
+  合体したときの演出を、どのくらい派手にしますか。
+why: |
+  遊んだときの爽快さと、画面の落ち着きが変わります。
+choices:
+- id: A
+  recommended: false
+  text: |
+    控えめ。タイルが軽く弾むだけ。落ち着いて考えられる。印象には残りにくい。
+- id: B
+  recommended: true
+  text: |
+    数字が大きいほど派手。光や粒が飛び、大きな合体では画面が少し揺れる。作る量は増える。
+- id: C
+  recommended: false
+  text: |
+    いつも派手。小さな合体でも光と揺れが出る。刺激は強い。長く遊ぶと疲れやすい。
+recommendation: |
+  B。大きな数字を作る楽しみが増し、普段の操作は邪魔しません。端末で「動きを減らす」設定にしている人には、揺れを出しません。
+answer:
+  selected: []
+  text: ''
+conclusion: ''
+affects: ''
+changed_by: ''
+history: []

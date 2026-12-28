@@ -1,0 +1,40 @@
+id: 'Q-09'
+interview: 'dopa2048'
+title: '音、振動、結果の共有'
+status: open
+select: multiple
+background: |
+  決めたいこと: 依頼にはなかった、音、振動、結果を共有する機能を加えるか。
+
+  今の状態:
+  - 次の機能は、依頼に書かれていないため提案する。
+  - 例 A: 合体すると短い音が鳴る。
+  - 例 B: 合体するとスマートフォンが短く震える。
+  - 例 C: ゲームが終わると、スコアの文章を SNS などに送れる。
+  - iPhone のブラウザーは、振動の機能に対応していない。
+question: |
+  加える機能はどれですか（「なし」でもかまいません）。
+why: |
+  遊んだときの手応えと、結果を人に見せる方法が変わります。
+choices:
+- id: A
+  recommended: true
+  text: |
+    効果音。オンとオフを切り替えられる。音作りと切り替えボタンが増える。
+- id: B
+  recommended: false
+  text: |
+    振動。手応えが増す。Android の対応ブラウザーだけで働く。
+- id: C
+  recommended: false
+  text: |
+    結果の共有。友達に見せやすい。終了画面にボタンが増える。
+recommendation: |
+  A。大きな合体ほど気持ちよくなり、名前の印象にも合います。B は使える端末が限られます。C は完成後でも加えられます。
+answer:
+  selected: []
+  text: ''
+conclusion: ''
+affects: ''
+changed_by: ''
+history: []

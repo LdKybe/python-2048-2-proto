@@ -1,0 +1,38 @@
+id: 'Q-11'
+interview: 'dopa2048'
+title: '画面の言語'
+status: open
+select: single
+background: |
+  決めたいこと: ボタンや案内の文字を、どの言語で表示するか。
+
+  今の状態:
+  - 依頼は日本語で書かれているが、画面の言語の指定はない。
+  - 画面の文字は、スコアの見出し、ボタン、終了の案内など、短いものだけ。
+  - ゲームの名前「dopa2048」は、どの言語でも変わらない。
+question: |
+  画面の文字を、どの言語で表示しますか。
+why: |
+  日本語を読まない人が、案内を読めるかどうかが変わります。
+choices:
+- id: A
+  recommended: true
+  text: |
+    日本語だけ。作業は最も少ない。日本語を読まない人は案内を読めない。
+- id: B
+  recommended: false
+  text: |
+    英語だけ。海外の人も読める。英語が苦手な人には分かりにくい。
+- id: C
+  recommended: false
+  text: |
+    日本語と英語。端末の言語に合わせて切り替わる。両方の文章を用意し、確認する。
+recommendation: |
+  A。まず日本語で完成させます。文字が少ないので、あとから英語を加える作業は大きくありません。
+answer:
+  selected: []
+  text: ''
+conclusion: ''
+affects: ''
+changed_by: ''
+history: []

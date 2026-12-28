@@ -1,0 +1,34 @@
+id: 'Q-02'
+interview: 'dopa2048'
+title: '誰がどこから遊べるようにするか'
+status: open
+select: single
+background: |
+  決めたいこと: 完成したゲームを、誰がどこから遊べるようにするか。
+
+  今の状態:
+  - PC とスマートフォンの両方で遊べるようにする。
+  - このリポジトリは、GitHub で誰でも見られる設定になっている。
+  - GitHub には、公開リポジトリのページを無料で公開できる機能（GitHub Pages）がある。
+question: |
+  完成したゲームを、誰がどこから遊べるようにしますか。
+why: |
+  インターネットに公開する作業を、今回の範囲に含めるかどうかが変わります。
+choices:
+- id: A
+  recommended: true
+  text: |
+    URL を知っていれば誰でも、どこからでも。公開の設定が必要で、内容は誰でも見られる。
+- id: B
+  recommended: false
+  text: |
+    自分だけ、自宅の Wi-Fi の中で。公開はしない。遊ぶ間は PC でプログラムを動かしておく。
+recommendation: |
+  A。スマートフォンで URL を開くだけで遊べます。Python をブラウザーの中で動かす場合は、GitHub Pages で無料で公開できます。
+answer:
+  selected: []
+  text: ''
+conclusion: ''
+affects: ''
+changed_by: ''
+history: []
