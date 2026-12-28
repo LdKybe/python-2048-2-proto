@@ -161,7 +161,7 @@ type Result = {
 
 ### ルールは MicroPython で動かす (R-1.2, R-1.3, R-1.6)
 _From: dopa2048_
-- **Decision**: ブラウザーの中の Python に MicroPython を使う。brief で候補に挙げた Pyodide は使わない。
+- **Decision**: ブラウザーの中の Python に MicroPython を使う。Pyodide は使わない。
 - **Why**: 読み込む量は、圧縮した状態で約 0.23 MB で、Pyodide の約 6.3 MB より小さい。スマートフォンに近い条件（処理速度を 4 分の 1、通信を 9 Mbps に制限した Chromium）で測ると、使えるようになるまでの時間は MicroPython が 0.6 秒、Pyodide が 13.3 秒だった。このゲームの計算には、標準機能の一部しか要らない。「ゲームの計算をする Python は、ブラウザーの中で動かす」という決定 (Q-01) は変わらない。
 
 ### MicroPython のファイルを、ゲームと同じ場所から配信する (R-1.1, R-1.4)
