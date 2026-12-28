@@ -1,0 +1,53 @@
+# 既定のブランチに変更が入ったときと、手動で実行したときに、テストしてから GitHub Pages へ公開する。
+# Lean やブラウザーが要るテスト (boundary) は、ここでは動かさない。変更を既定のブランチに入れる前に動かす。
+name: pages
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions: {}
+
+# 公開は 1 つずつ行い、始まった公開は途中で止めない
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    # 既定のブランチの名前が変わっても動くように、名前はここに書かない
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: package.json
+      - run: uv sync --locked
+      - run: npm ci
+      - run: uv run pytest -m "not boundary"
+      - run: npm test
+      - run: uv run python scripts/build_site.py
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        id: deployment
