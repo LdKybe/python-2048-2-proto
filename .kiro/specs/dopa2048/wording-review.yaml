@@ -1,11 +1,11 @@
-qa/Q-01.yaml: { hash: 698ec37f73f100566f2a17d35c172245cfcb55ed, reviews: 1, by: reader }
-qa/Q-02.yaml: { hash: d873bca5cdcb06de23dd85dd91ba614e9f6c3dbf, reviews: 1, by: reader }
-qa/Q-03.yaml: { hash: 565c44448b3f61d1e4e71214de63a52b82cc3ef8, reviews: 1, by: reader }
-qa/Q-04.yaml: { hash: 5d08f63a04b33609335932143125e870b1984c62, reviews: 1, by: reader, kept: ['印: 「矢印キー」の一部で、一般的な語'] }
-qa/Q-05.yaml: { hash: 64034e1e57e17611447bae2adb47c6a3bca64680, reviews: 1, by: reader }
-qa/Q-06.yaml: { hash: 0fcf16fefac46cec3296549fbf2889a25602b2bf, reviews: 1, by: reader, kept: ['印: 「印象」の一部で、一般的な語'] }
-qa/Q-07.yaml: { hash: 710b48bc156953aed7b2b255e799c7bc173d0707, reviews: 1, by: reader, kept: ['印: 「印象」の一部で、一般的な語'] }
-qa/Q-08.yaml: { hash: b88b73260fbe1156781cfbe550dce238c80c85fb, reviews: 1, by: reader }
-qa/Q-09.yaml: { hash: 61e0bca96ff82ae190024de0f52441ffafad83db, reviews: 1, by: reader }
-qa/Q-10.yaml: { hash: 3c9e3e7bd78ae0f4b22195cc69203a910da48a74, reviews: 1, by: reader }
-qa/Q-11.yaml: { hash: dd8bb6e1343696473b5f8c0971f66f56f5bcc9c1, reviews: 1, by: reader }
+qa/Q-01.yaml: { hash: c30a27a2838f9a08825e82a30b5e90d2c1630694, reviews: 2, by: reader }
+qa/Q-02.yaml: { hash: debdedf75fa1b0023502a3337ac231d4abf31ec2, reviews: 2, by: reader }
+qa/Q-03.yaml: { hash: 9bdb53220d77ef96aa31cd7f911f6943caf4a968, reviews: 2, by: reader }
+qa/Q-04.yaml: { hash: b8f1ba84fe81a6f2a7273f88fb59d75166b933dd, reviews: 2, by: reader, kept: ['印: 「矢印キー」の一部で、一般的な語'] }
+qa/Q-05.yaml: { hash: 075622ea0bc2239083ce19b26e99283a9d47afa8, reviews: 2, by: reader }
+qa/Q-06.yaml: { hash: 6838cf3fd000ded3ebce6166e9be14d3fb65188c, reviews: 2, by: reader, kept: ['印: 「印象」の一部で、一般的な語'] }
+qa/Q-07.yaml: { hash: 710b48bc156953aed7b2b255e799c7bc173d0707, reviews: 2, by: reader, kept: ['印: 「印象」の一部で、一般的な語'] }
+qa/Q-08.yaml: { hash: b6a47523b5608d172061bed4dcc284ae0baf6a20, reviews: 2, by: reader }
+qa/Q-09.yaml: { hash: 9907f8c3175aa30f1ee7ca8ad91a10e185ec83db, reviews: 2, by: reader }
+qa/Q-10.yaml: { hash: 3c9e3e7bd78ae0f4b22195cc69203a910da48a74, reviews: 2, by: reader }
+qa/Q-11.yaml: { hash: c4b595c5fa25d6ee11b435be03cc23ff78c2b98f, reviews: 2, by: reader }

@@ -21,7 +21,7 @@ choices:
 - id: B
   recommended: false
   text: |
-    短い演出だけを出し、止めずに続ける。流れは途切れない。達成した区切りは弱くなる。
+    短い演出だけを出し、止めずに続ける。流れは途切れない。達成感は弱くなる。
 - id: C
   recommended: false
   text: |
