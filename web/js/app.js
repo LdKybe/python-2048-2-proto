@@ -10,7 +10,7 @@ import { connectRules } from "./runtime.js";
 export async function startApp(root, { fetchParts, storage, clock, random }) {
   const handle = connectRules(await fetchParts());
   const settings = { best: 0, sound: true };
-  const first = newGame(handle, settings.best);
+  const first = newGame(handle, random, settings.best);
   const game = /** @type {HTMLElement} */ (root.querySelector("#game"));
   mountGame(game, { handle, first, settings, storage, clock, random });
   root.dataset.phase = "playing";

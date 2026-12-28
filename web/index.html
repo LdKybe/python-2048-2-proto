@@ -10,6 +10,21 @@
     <script type="module" src="{{APP}}/main.js"></script>
   </head>
   <body>
-    <main id="game"></main>
+    <main id="game">
+      <header>
+        <h1>dopa2048</h1>
+        <div role="group" aria-label="スコア">
+          <span>スコア</span>
+          <span data-part="score">0</span>
+        </div>
+        <div role="group" aria-label="ベストスコア">
+          <span>ベストスコア</span>
+          <span data-part="best">0</span>
+        </div>
+      </header>
+      <div class="board" role="group" aria-label="盤">
+        <div class="tiles" data-part="tiles"></div>
+      </div>
+    </main>
   </body>
 </html>

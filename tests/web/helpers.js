@@ -1,6 +1,8 @@
 // 画面のテストで使う、時計、保存先、本物の MicroPython。
 import { loadMicroPython } from "@micropython/micropython-webassembly-pyscript";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { connectRules } from "../../web/js/runtime.js";
 
 const WASM = join(
   import.meta.dirname,
@@ -69,4 +71,34 @@ export function createBrokenStorage() {
 /** npm のファイルから本物の MicroPython を起動し、渡されたプログラムと組にして返す。 @param {string} source */
 export async function loadParts(source) {
   return { interpreter: await loadMicroPython({ url: WASM }), source };
+}
+
+/** `web/index.html` を新しいページとして開く。前のテストのページと、そこに付いた処理は捨てる。 */
+export function openPage() {
+  const html = readFileSync(join(import.meta.dirname, "../../web/index.html"), "utf8");
+  const page = new DOMParser().parseFromString(html, "text/html").documentElement;
+  for (const element of page.querySelectorAll("script, style")) element.remove();
+  document.replaceChild(document.adoptNode(page), document.documentElement);
+  return document.documentElement;
+}
+
+/** 本物のルールのプログラム。 */
+export const RULES = readFileSync(
+  join(import.meta.dirname, "../../rules/dopa2048_rules.py"),
+  "utf8",
+);
+
+/** 本物の MicroPython で動かす、本物のルールの入口。 */
+export async function loadRules() {
+  return connectRules(await loadParts(RULES));
+}
+
+/**
+ * 新しいタイルの出方を決める乱数。`draws` を使い切ったあとは、最初の空いているマスに 2 を出す。
+ * @param {{ cell: number, value: number }[]} [draws]
+ */
+export function createRandom(draws = []) {
+  const values = draws.flatMap(({ cell, value }) => [(cell + 0.5) / 720720, (value + 0.5) / 10]);
+  let next = 0;
+  return () => values[next++] ?? (next % 2 === 1 ? 0 : 0.15);
 }

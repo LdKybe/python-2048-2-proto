@@ -1,18 +1,41 @@
 // 遊ぶ画面。今の状態を持ち、部品をつなぐ。
-import { effectFor } from "./effects.js";
+import { createBoardView } from "./board-view.js";
+import { move } from "./engine.js";
+import { listenForMoves } from "./input.js";
+
+/** @typedef {import("./types.js").Result} Result */
 
 /**
- * @param {HTMLElement} root
+ * @param {HTMLElement} root `index.html` の `#game`。画面の部品を `data-part` で持つ
  * @param {import("./types.js").GameProps} props
  */
-export function mountGame(root, props) {
-  const { board, score } = props.first.state;
-  const lines = [`盤 ${board.join(" ")}`, `スコア ${score}`, `粒 ${effectFor(4).particles}`];
-  root.replaceChildren(
-    ...lines.map((line) => {
-      const row = document.createElement("p");
-      row.textContent = line;
-      return row;
-    }),
-  );
+export function mountGame(root, { handle, first, random }) {
+  const part = (/** @type {string} */ name) =>
+    /** @type {HTMLElement} */ (root.querySelector(`[data-part="${name}"]`));
+  const view = createBoardView(part("tiles"));
+  let { state } = first;
+
+  function showState() {
+    part("score").textContent = String(state.score);
+    part("best").textContent = String(state.best);
+    view.show(state.board);
+  }
+
+  /** @param {import("./types.js").Direction} direction */
+  function play(direction) {
+    /** @type {Result} */
+    let result;
+    try {
+      result = move(handle, random, state, direction);
+    } catch (error) {
+      console.error("ルールの計算に失敗しました", error);
+      return;
+    }
+    if (!result.changed) return;
+    state = result.state;
+    showState();
+  }
+
+  listenForMoves(root.ownerDocument.documentElement, play);
+  showState();
 }
