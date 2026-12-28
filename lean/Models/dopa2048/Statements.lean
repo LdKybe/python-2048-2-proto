@@ -15,7 +15,7 @@ def total (b : Board) : Nat := b.cells.sum
 /-- 2、4、8、16 と続く、2 倍を繰り返した数。 -/
 def IsTile (v : Nat) : Prop := ∃ k, v = 2 ^ (k + 1)
 
-/-- 数字 `2 ^ k` のタイルを、2 だけから合体で作ったときに入るスコア。 -/
+/-- 数字 `2 ^ k` のタイルを、2 のタイルだけを合体させて作ったときに入るスコア。 -/
 def worth (v : Nat) : Nat := (Nat.log2 v - 1) * v
 
 /-- 並んだタイルの分け方。1 枚のままか、同じ数字の 2 枚組に分ける。 -/
@@ -30,12 +30,12 @@ def GoodGroups : List (List Nat) → Prop
 def shift_keeps_total : Prop := ∀ dir b, total (shift dir b) = total b
 
 -- タイルは、動かす先の端まで隙間なく詰まる。
--- 読み方: 動かす先の端から並べた各列で、空いているマス (0) より奥のマスは、どれも空いている。
+-- 読み方: 動かす先の端から順に並べた各列で、空いているマス (0) よりも端から遠いマスは、どれも空いている。
 def shift_packs : Prop :=
   ∀ dir b, ∀ l ∈ (Board.orient dir (shift dir b)).rows,
     (l.a = 0 → l.b = 0) ∧ (l.b = 0 → l.c = 0) ∧ (l.c = 0 → l.d = 0)
 
--- タイルは並び順を変えず、同じ数字の隣どうしだけが、端に近い組から、1 回の操作で 1 度だけ合体する。
+-- タイルは並び順を変えず、隣り合う同じ数字のタイルだけが、端に近い組から、1 回の操作で 1 度だけ合体する。
 -- 読み方: 1 列のタイルを端から順に「1 枚のまま」か「同じ数字の 2 枚組」に分けると、組ごとの合計が結果になる。
 -- 1 枚のまま残ったタイルの次に、同じ数字で始まる組は来ない。つまり、端に近い組み合わせを飛ばしていない。
 def slide_merges_once_from_edge : Prop :=
@@ -44,7 +44,7 @@ def slide_merges_once_from_edge : Prop :=
     tiles (slide l).toList = groups.map List.sum
 
 -- 1 回の操作で入るスコアは、盤の変化と正確に一致する。取りこぼしも、二重の加算もない。
--- 読み方: 2 だけから合体で作ったときのスコアを、全タイルについて合計する。動かす前の合計に、合体してできた数字を足すと、動かしたあとの合計になる。
+-- 読み方: 2 のタイルだけを合体させて作ったときのスコアを、全タイルについて合計する。動かす前の合計に、合体してできた数字を足すと、動かしたあとの合計になる。
 def score_matches_board : Prop :=
   ∀ dir b, (∀ v ∈ tiles b.cells, IsTile v) →
     ((tiles (shift dir b).cells).map worth).sum =
