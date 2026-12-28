@@ -64,11 +64,13 @@ button:focus-visible {
 /* 遊ぶ画面 */
 
 #game {
+  box-sizing: border-box;
+  height: 100dvh;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 14px;
-  padding: 14px 0;
+  padding: max(14px, env(safe-area-inset-top)) 0 max(14px, env(safe-area-inset-bottom));
 }
 
 header {
@@ -82,7 +84,7 @@ header {
 h1 {
   margin: 0;
   color: var(--cyan);
-  font-size: clamp(1.5rem, 7vw, 2.5rem);
+  font-size: clamp(1.375rem, 6.4vw, 2.5rem);
   font-weight: 800;
   letter-spacing: -0.03em;
   line-height: 1;
@@ -101,12 +103,13 @@ h1 span {
 
 .score {
   display: grid;
-  min-width: 4.5rem;
-  padding: 6px 10px;
+  min-width: 4rem;
+  padding: 6px 8px;
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--panel);
   text-align: center;
+  white-space: nowrap;
 }
 
 .score span:first-child {
@@ -135,12 +138,24 @@ h1 span {
   color: var(--muted);
 }
 
+/* 盤を置く場所。残りの高さをすべて使う。cqh は、この場所の高さの 100 分の 1 */
+
+.stage {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  display: grid;
+  justify-items: center;
+  align-items: start;
+  container-type: size;
+}
+
 /* 盤とタイル。cqw は、盤の幅の 100 分の 1 */
 
 .board {
   position: relative;
   box-sizing: border-box;
-  width: min(92vw, 520px);
+  width: min(92vw, 100cqh, 520px);
   aspect-ratio: 1;
   container-type: inline-size;
   border-radius: 20px;
@@ -185,7 +200,7 @@ h1 span {
   border-radius: 2.8cqw;
   background: var(--back);
   color: var(--ink);
-  font-size: max(16px, 5.4cqw);
+  font-size: max(16px, 5.1cqw);
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
@@ -211,7 +226,7 @@ h1 span {
 }
 
 .tile:is([data-value="16384"], [data-value="32768"], [data-value="65536"]) {
-  font-size: 6.2cqw;
+  font-size: 6cqw;
 }
 
 .tile[data-arrival="merged"] {
@@ -466,9 +481,12 @@ h1 span {
   font-weight: 800;
 }
 
-/* 確認の画面 */
+/* 確認の画面。効果音のボタンと重ならないように、盤の下のほうに出す */
 
 dialog {
+  inset: auto 0 12dvh;
+  box-sizing: border-box;
+  max-width: 92vw;
   padding: 20px 24px;
   border: 1px solid var(--line);
   border-radius: 20px;
@@ -498,4 +516,38 @@ dialog p:first-child {
   justify-content: center;
   gap: 12px;
   margin-top: 16px;
+}
+
+/* 高さの低い横向きの画面。スコアとボタンを、盤の横に置く */
+
+@media (orientation: landscape) and (max-height: 480px) {
+  #game {
+    flex-direction: row;
+    justify-content: center;
+    gap: 24px;
+    padding: 12px max(16px, env(safe-area-inset-right)) 12px max(16px, env(safe-area-inset-left));
+  }
+
+  header {
+    grid-template-columns: auto;
+    justify-items: start;
+    width: auto;
+  }
+
+  .tools {
+    grid-column: auto;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .stage {
+    flex: 0 1 auto;
+    width: min(92vw, 100dvh - 24px, 520px);
+    height: 100%;
+  }
+
+  dialog {
+    inset: 0 max(16px, env(safe-area-inset-right)) 0 auto;
+    margin: auto 0;
+  }
 }

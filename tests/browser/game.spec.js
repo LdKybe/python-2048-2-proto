@@ -5,7 +5,7 @@ import { expect, test } from "@playwright/test";
 
 /** 2 から 131072 までの 17 種類を、2 枚の盤に分けたもの */
 const VALUES = Array.from({ length: 17 }, (_, i) => 2 ** (i + 1));
-const BOARDS = [VALUES.slice(0, 16), [...VALUES.slice(1), 0].reverse()];
+const BOARDS = [VALUES.slice(0, 16), VALUES.slice(1).reverse()];
 
 /** 設計の表の色。数字ごとの、文字と背景 @type {Record<number, [string, string]>} */
 const COLORS = {
@@ -103,6 +103,23 @@ function measureTiles(page) {
   );
 }
 
+/** ページをスクロールせずに、遊ぶ画面の部品がすべて見えるか。 @param {Page} page */
+function isWholePageVisible(page) {
+  return page.evaluate(() => {
+    const { scrollWidth, scrollHeight } = document.documentElement;
+    const parts = [...document.querySelectorAll("h1, .score, header button, .board")];
+    return (
+      scrollWidth <= innerWidth &&
+      scrollHeight <= innerHeight &&
+      parts.length === 6 &&
+      parts.every((part) => {
+        const { left, top, right, bottom } = part.getBoundingClientRect();
+        return left >= 0 && top >= 0 && right <= innerWidth && bottom <= innerHeight;
+      })
+    );
+  });
+}
+
 const SIZES = [
   { width: 360, height: 640 },
   { width: 667, height: 375 },
@@ -119,13 +136,37 @@ test.describe("B-5 見た目", { tag: "@boundary" }, () => {
 
       for (const board of BOARDS) {
         await showBoard(page, board);
-        for (const { value, ink, back, fontSize } of await measureTiles(page)) {
+        expect(await isWholePageVisible(page)).toBe(true);
+        for (const { value, ink, back, fontSize, fits } of await measureTiles(page)) {
           const [text = "", tile = ""] = COLORS[value] ?? [];
           expect([value, ink, back]).toEqual([value, rgb(text), rgb(tile)]);
+          expect([value, fits]).toEqual([value, true]);
           expect(fontSize).toBeGreaterThanOrEqual(16);
           expect(contrast(ink, back)).toBeGreaterThanOrEqual(4.5);
         }
       }
+    });
+  }
+});
+
+test.describe("B-1 開いて遊ぶ", { tag: "@boundary" }, () => {
+  for (const viewport of SIZES) {
+    test(`${viewport.width}×${viewport.height} で、確認の画面が効果音のボタンを隠さない`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(viewport);
+      await open(page);
+      await page.getByRole("button", { name: "最初からやり直す" }).click();
+      const dialog = await page.getByRole("dialog").boundingBox();
+      const sound = await page.locator('[data-part="sound"]').boundingBox();
+      if (!dialog || !sound) throw new Error("確認の画面か、効果音のボタンが見えない");
+      expect(
+        dialog.x >= sound.x + sound.width ||
+          dialog.x + dialog.width <= sound.x ||
+          dialog.y >= sound.y + sound.height ||
+          dialog.y + dialog.height <= sound.y,
+      ).toBe(true);
+      expect(dialog.y + dialog.height).toBeLessThanOrEqual(viewport.height);
     });
   }
 });

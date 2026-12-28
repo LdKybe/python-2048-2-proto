@@ -31,18 +31,20 @@
           <button type="button" data-part="restart">最初からやり直す</button>
         </div>
       </header>
-      <div class="board" role="group" aria-label="盤">
-        <div class="cells" aria-hidden="true">
-          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-        </div>
-        <div class="tiles" data-part="tiles"></div>
-        <div class="effects" data-part="effects" aria-hidden="true"></div>
-        <p class="celebration" role="status" data-part="celebration"></p>
-        <div class="ending" role="alert" data-part="ending" hidden>
-          <p>ゲーム終了</p>
-          <p>スコア <span data-part="ending-score">0</span></p>
-          <button type="button" class="primary" data-part="ending-restart">もう一度遊ぶ</button>
+      <div class="stage">
+        <div class="board" role="group" aria-label="盤">
+          <div class="cells" aria-hidden="true">
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+          </div>
+          <div class="tiles" data-part="tiles"></div>
+          <div class="effects" data-part="effects" aria-hidden="true"></div>
+          <p class="celebration" role="status" data-part="celebration"></p>
+          <div class="ending" role="alert" data-part="ending" hidden>
+            <p>ゲーム終了</p>
+            <p>スコア <span data-part="ending-score">0</span></p>
+            <button type="button" class="primary" data-part="ending-restart">もう一度遊ぶ</button>
+          </div>
         </div>
       </div>
       <dialog data-part="confirm" aria-labelledby="confirm-title" aria-describedby="confirm-text">
