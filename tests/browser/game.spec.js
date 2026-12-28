@@ -1,0 +1,131 @@
+// 組み立てたページを、本物の HTTP で配信し、Chromium で確かめるテスト。
+import { expect, test } from "@playwright/test";
+
+/** @typedef {import("@playwright/test").Page} Page */
+
+/** 2 から 131072 までの 17 種類を、2 枚の盤に分けたもの */
+const VALUES = Array.from({ length: 17 }, (_, i) => 2 ** (i + 1));
+const BOARDS = [VALUES.slice(0, 16), [...VALUES.slice(1), 0].reverse()];
+
+/** 設計の表の色。数字ごとの、文字と背景 @type {Record<number, [string, string]>} */
+const COLORS = {
+  2: ["#7AE9FF", "#0C2B31"],
+  4: ["#7AFFE9", "#0C312B"],
+  8: ["#7AFFBD", "#0C311F"],
+  16: ["#7AFF7A", "#0C310C"],
+  32: ["#C8FF7A", "#22310C"],
+  64: ["#FFF47A", "#312E0C"],
+  128: ["#FFCE7A", "#31230C"],
+  256: ["#FFAB7A", "#311A0C"],
+  512: ["#FF7A9C", "#310C15"],
+  1024: ["#FF7AD3", "#310C25"],
+  2048: ["#0B0B1A", "#F47AFF"],
+  4096: ["#0B0B1A", "#BD7AFF"],
+  8192: ["#0B0B1A", "#857AFF"],
+  16384: ["#0B0B1A", "#7AB2FF"],
+  32768: ["#0B0B1A", "#7ADEFF"],
+  65536: ["#0B0B1A", "#FFFF7A"],
+  131072: ["#0B0B1A", "#FF7A7A"],
+};
+
+/** @param {string} hex */
+function rgb(hex) {
+  return [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16));
+}
+
+/** WCAG の、2 色の明るさの比。 @param {number[]} one @param {number[]} other */
+function contrast(one, other) {
+  const [light = 0, dark = 0] = [one, other]
+    .map((color) => {
+      const [r = 0, g = 0, b = 0] = color.map((part) => {
+        const share = part / 255;
+        return share <= 0.04045 ? share / 12.92 : ((share + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    })
+    .sort((a, b) => b - a);
+  return (light + 0.05) / (dark + 0.05);
+}
+
+/** ページを開き、遊べるようになるまで待つ。 @param {Page} page */
+async function open(page) {
+  await page.goto("./");
+  await expect(page.locator('html[data-phase="playing"]')).toBeAttached();
+}
+
+/** 配信された `game-screen.js` で、決まった盤を表示する。 @param {Page} page @param {number[]} board */
+async function showBoard(page, board) {
+  await page.evaluate(async (cells) => {
+    const main = /** @type {HTMLScriptElement} */ (document.querySelector('script[type="module"]'));
+    const { mountGame } = await import(new URL("game-screen.js", main.src).href);
+    mountGame(document.querySelector("#game"), {
+      handle: () => "",
+      first: {
+        state: { board: cells, score: 3_932_100, best: 3_932_100 },
+        over: false,
+        changed: true,
+        made2048: false,
+        motions: [],
+        merges: [],
+        spawned: [],
+      },
+      settings: { best: 3_932_100, sound: true },
+      storage: localStorage,
+      clock: window,
+      random: Math.random,
+    });
+  }, board);
+  await expect(page.locator(".tile")).toHaveCount(board.filter(Boolean).length);
+}
+
+/** 表示されているタイルの、色と大きさ。 @param {Page} page */
+function measureTiles(page) {
+  return page.locator(".tile").evaluateAll((tiles) =>
+    tiles.map((tile) => {
+      const style = getComputedStyle(tile);
+      const range = document.createRange();
+      range.selectNodeContents(tile);
+      const text = range.getBoundingClientRect();
+      const box = tile.getBoundingClientRect();
+      const numbers = (/** @type {string} */ color) => color.match(/\d+/g)?.map(Number) ?? [];
+      return {
+        value: Number(tile.textContent),
+        ink: numbers(style.color),
+        back: numbers(style.backgroundColor),
+        fontSize: parseFloat(style.fontSize),
+        fits:
+          text.left >= box.left + 2 &&
+          text.right <= box.right - 2 &&
+          text.top >= box.top &&
+          text.bottom <= box.bottom,
+      };
+    }),
+  );
+}
+
+const SIZES = [
+  { width: 360, height: 640 },
+  { width: 667, height: 375 },
+  { width: 1280, height: 720 },
+];
+
+test.describe("B-5 見た目", { tag: "@boundary" }, () => {
+  for (const viewport of SIZES) {
+    test(`${viewport.width}×${viewport.height} で、色と数字が読みやすい`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await open(page);
+      const background = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+      expect(background).toBe("rgb(11, 11, 26)");
+
+      for (const board of BOARDS) {
+        await showBoard(page, board);
+        for (const { value, ink, back, fontSize } of await measureTiles(page)) {
+          const [text = "", tile = ""] = COLORS[value] ?? [];
+          expect([value, ink, back]).toEqual([value, rgb(text), rgb(tile)]);
+          expect(fontSize).toBeGreaterThanOrEqual(16);
+          expect(contrast(ink, back)).toBeGreaterThanOrEqual(4.5);
+        }
+      }
+    });
+  }
+});

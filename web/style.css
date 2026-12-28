@@ -1,91 +1,361 @@
+/* 色 */
+
+:root {
+  --page: #0b0b1a;
+  --text: #e8e8ff;
+  --muted: #a5a5cf;
+  --panel: #15152b;
+  --line: #34345e;
+  --cyan: #7ae9ff;
+  --pink: #ff7ad3;
+}
+
+/* ページ全体 */
+
 html {
   /* スワイプで、ページがスクロールしたり拡大したりしないようにする */
   touch-action: none;
   overscroll-behavior: none;
   user-select: none;
   -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
   margin: 0;
-  background: #0b0b1a;
-  color: #e8e8ff;
+  background: var(--page);
+  color: var(--text);
   font-family: system-ui, sans-serif;
 }
-
-/* 盤とタイル */
-
-.board {
-  position: relative;
-  width: min(92vw, 520px);
-  aspect-ratio: 1;
-  container-type: inline-size;
-}
-
-.tiles {
-  position: absolute;
-  inset: 0;
-}
-
-.tile {
-  position: absolute;
-  width: 25%;
-  height: 25%;
-  display: grid;
-  place-items: center;
-  transform: translate(calc(var(--column) * 100%), calc(var(--row) * 100%));
-  transition: transform 120ms ease-out;
-}
-
-/* 終了の案内 */
 
 [hidden] {
   display: none !important;
 }
 
-.ending {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  background: rgb(11 11 26 / 85%);
+button {
+  padding: 0.55em 1.1em;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
 }
 
-/* 2048 の達成を祝う表示。下の盤の操作を妨げない */
+button:hover {
+  border-color: var(--cyan);
+}
 
-.celebration {
-  position: absolute;
-  inset: 0;
-  margin: 0;
+button:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+
+.primary {
+  border-color: transparent;
+  background: var(--pink);
+  color: var(--page);
+  box-shadow: 0 0 18px rgb(255 122 211 / 45%);
+}
+
+/* 遊ぶ画面 */
+
+#game {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 0;
+}
+
+header {
   display: grid;
-  place-content: center;
-  pointer-events: none;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 12px;
+  width: min(92vw, 520px);
+}
+
+h1 {
+  margin: 0;
+  color: var(--cyan);
+  font-size: clamp(1.5rem, 7vw, 2.5rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  text-shadow: 0 0 18px rgb(122 233 255 / 60%);
+}
+
+h1 span {
+  color: var(--pink);
+  text-shadow: 0 0 18px rgb(255 122 211 / 60%);
+}
+
+.scores {
+  display: flex;
+  gap: 8px;
+}
+
+.score {
+  display: grid;
+  min-width: 4.5rem;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  text-align: center;
+}
+
+.score span:first-child {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.score span:last-child {
+  font-size: 1.125rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.tools {
+  display: flex;
+  grid-column: 1 / -1;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+[aria-pressed="true"] span {
+  color: var(--cyan);
+}
+
+[aria-pressed="false"] span {
+  color: var(--muted);
+}
+
+/* 盤とタイル。cqw は、盤の幅の 100 分の 1 */
+
+.board {
+  position: relative;
+  box-sizing: border-box;
+  width: min(92vw, 520px);
+  aspect-ratio: 1;
+  container-type: inline-size;
+  border-radius: 20px;
+  background: var(--panel);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 0 60px rgb(122 122 255 / 14%);
+}
+
+.cells,
+.tiles,
+.effects {
+  --gap: 2.4cqw;
+  position: absolute;
+  inset: var(--gap);
+}
+
+.cells {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--gap);
+}
+
+.cells i {
+  border-radius: 2.8cqw;
+  background: rgb(255 255 255 / 4%);
+}
+
+.tile,
+.burst {
+  position: absolute;
+  box-sizing: border-box;
+  width: calc((100% - 3 * var(--gap)) / 4);
+  height: calc((100% - 3 * var(--gap)) / 4);
+  display: grid;
+  place-items: center;
+  translate: calc(var(--column) * (100% + var(--gap))) calc(var(--row) * (100% + var(--gap)));
+}
+
+.tile {
+  border: 1px solid var(--light);
+  border-radius: 2.8cqw;
+  background: var(--back);
+  color: var(--ink);
+  font-size: max(16px, 5.4cqw);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  box-shadow: 0 0 3cqw color-mix(in srgb, var(--light) 45%, transparent);
+  transition: translate 120ms ease-out;
+}
+
+.tile:is([data-value="2"], [data-value="4"], [data-value="8"]) {
+  font-size: 11cqw;
+}
+
+.tile:is([data-value="16"], [data-value="32"], [data-value="64"]) {
+  font-size: 10cqw;
+}
+
+.tile:is([data-value="128"], [data-value="256"], [data-value="512"]) {
+  font-size: 8.6cqw;
+}
+
+.tile:is([data-value="1024"], [data-value="2048"], [data-value="4096"], [data-value="8192"]) {
+  font-size: 7.4cqw;
+}
+
+.tile:is([data-value="16384"], [data-value="32768"], [data-value="65536"]) {
+  font-size: 6.2cqw;
+}
+
+.tile[data-arrival="merged"] {
+  animation: pop 160ms ease-out;
+}
+
+.tile[data-arrival="spawned"] {
+  animation: appear 140ms ease-out;
+}
+
+@keyframes pop {
+  40% {
+    scale: 1.14;
+  }
+}
+
+@keyframes appear {
+  from {
+    scale: 0.4;
+    opacity: 0;
+  }
+}
+
+/* 数字ごとの色。文字、背景、光。131072 以上は、最初の色にする */
+
+.tile,
+.burst {
+  --ink: #0b0b1a;
+  --back: #ff7a7a;
+  --light: var(--back);
+}
+
+[data-value="2"] {
+  --ink: #7ae9ff;
+  --back: #0c2b31;
+  --light: var(--ink);
+}
+
+[data-value="4"] {
+  --ink: #7affe9;
+  --back: #0c312b;
+  --light: var(--ink);
+}
+
+[data-value="8"] {
+  --ink: #7affbd;
+  --back: #0c311f;
+  --light: var(--ink);
+}
+
+[data-value="16"] {
+  --ink: #7aff7a;
+  --back: #0c310c;
+  --light: var(--ink);
+}
+
+[data-value="32"] {
+  --ink: #c8ff7a;
+  --back: #22310c;
+  --light: var(--ink);
+}
+
+[data-value="64"] {
+  --ink: #fff47a;
+  --back: #312e0c;
+  --light: var(--ink);
+}
+
+[data-value="128"] {
+  --ink: #ffce7a;
+  --back: #31230c;
+  --light: var(--ink);
+}
+
+[data-value="256"] {
+  --ink: #ffab7a;
+  --back: #311a0c;
+  --light: var(--ink);
+}
+
+[data-value="512"] {
+  --ink: #ff7a9c;
+  --back: #310c15;
+  --light: var(--ink);
+}
+
+[data-value="1024"] {
+  --ink: #ff7ad3;
+  --back: #310c25;
+  --light: var(--ink);
+}
+
+[data-value="2048"] {
+  --ink: #0b0b1a;
+  --back: #f47aff;
+  --light: var(--back);
+}
+
+[data-value="4096"] {
+  --ink: #0b0b1a;
+  --back: #bd7aff;
+  --light: var(--back);
+}
+
+[data-value="8192"] {
+  --ink: #0b0b1a;
+  --back: #857aff;
+  --light: var(--back);
+}
+
+[data-value="16384"] {
+  --ink: #0b0b1a;
+  --back: #7ab2ff;
+  --light: var(--back);
+}
+
+[data-value="32768"] {
+  --ink: #0b0b1a;
+  --back: #7adeff;
+  --light: var(--back);
+}
+
+[data-value="65536"] {
+  --ink: #0b0b1a;
+  --back: #ffff7a;
+  --light: var(--back);
 }
 
 /* 合体の光と粒 */
 
 .effects {
-  position: absolute;
-  inset: 0;
   pointer-events: none;
 }
 
 .burst {
-  position: absolute;
-  width: 25%;
-  height: 25%;
-  display: grid;
-  place-items: center;
-  transform: translate(calc(var(--column) * 100%), calc(var(--row) * 100%));
+  color: var(--light);
 }
 
 .burst::before {
   content: "";
   position: absolute;
-  inset: 4%;
-  border-radius: 18%;
-  box-shadow: 0 0 var(--glow) currentcolor;
+  inset: 0;
+  border-radius: 2.8cqw;
+  box-shadow: 0 0 var(--glow) calc(var(--glow) / 4) currentcolor;
   animation: glow var(--duration) ease-out forwards;
 }
 
@@ -128,4 +398,104 @@ body {
   80% {
     transform: translate(calc(var(--shake) * -0.4), calc(var(--shake) * -0.6));
   }
+}
+
+/* 2048 の達成を祝う表示。下の盤の操作を妨げない */
+
+.celebration {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  display: grid;
+  place-content: center;
+  border-radius: 20px;
+  background: radial-gradient(rgb(11 11 26 / 80%), transparent 70%);
+  color: #fff;
+  font-size: 11cqw;
+  font-weight: 800;
+  text-shadow:
+    0 0 12px var(--pink),
+    0 0 40px var(--pink);
+  pointer-events: none;
+  animation: celebrate 2s ease-out forwards;
+}
+
+.celebration:empty {
+  display: none;
+}
+
+@keyframes celebrate {
+  from {
+    scale: 0.6;
+    opacity: 0;
+  }
+  15% {
+    scale: 1.06;
+    opacity: 1;
+  }
+  25%,
+  80% {
+    scale: 1;
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* 終了の案内 */
+
+.ending {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  border-radius: 20px;
+  background: rgb(11 11 26 / 85%);
+}
+
+.ending p {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.ending p:first-child {
+  font-size: 2rem;
+  font-weight: 800;
+}
+
+/* 確認の画面 */
+
+dialog {
+  padding: 20px 24px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--panel);
+  color: var(--text);
+  text-align: center;
+  box-shadow: 0 0 60px rgb(0 0 0 / 60%);
+}
+
+dialog::backdrop {
+  background: rgb(11 11 26 / 55%);
+}
+
+dialog p {
+  margin: 0 0 8px;
+  color: var(--muted);
+}
+
+dialog p:first-child {
+  color: var(--text);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.choices {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 16px;
 }

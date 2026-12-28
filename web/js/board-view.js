@@ -14,6 +14,7 @@ function place(tile, cell) {
 function createTile(cell, value) {
   const tile = document.createElement("div");
   tile.className = "tile";
+  tile.dataset.value = String(value);
   tile.textContent = String(value);
   place(tile, cell);
   return tile;

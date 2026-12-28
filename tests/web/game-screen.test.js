@@ -867,3 +867,40 @@ describe("W-14 効果音の切り替え", () => {
     expect(shownSound()).toEqual(OFF);
   });
 });
+
+describe("W-15 画面の文字と役割", () => {
+  /** @param {string} selector */
+  const texts = (selector) =>
+    [...document.querySelectorAll(`#game ${selector}`)].map((one) =>
+      one.textContent?.replace(/\s+/g, " ").trim(),
+    );
+
+  test("名前が見出しにあり、文字が設計の表と合う", () => {
+    start(LAST_MOVE, { score: 36, best: 40 });
+    pressAndWait("ArrowLeft");
+    expect(texts("h1")).toEqual(["dopa2048"]);
+    expect(texts('[role="group"][aria-label*="スコア"]')).toEqual(["スコア 36", "ベストスコア 40"]);
+    expect(texts("header button")).toEqual(["効果音 オン", "最初からやり直す"]);
+    expect(texts('.board[role="group"][aria-label="盤"] .tile')).toHaveLength(16);
+    expect(texts('.board [role="alert"] :is(p, button)')).toEqual([
+      "ゲーム終了",
+      "スコア 36",
+      "もう一度遊ぶ",
+    ]);
+    expect(texts("dialog :is(p, button)")).toEqual([
+      "最初からやり直しますか？",
+      "今の盤とスコアは消えます。",
+      "やり直す",
+      "続ける",
+    ]);
+  });
+
+  test("タイルと演出は、数字に合わせた色になるように、数字を持つ", () => {
+    start(rows([2, 2, 131072, 0]));
+    pressAndWait("ArrowLeft");
+    const values = [...document.querySelectorAll(".tile, .burst")].map(
+      (one) => /** @type {HTMLElement} */ (one).dataset.value,
+    );
+    expect(values).toEqual(["4", "131072", "2", "4"]);
+  });
+});
