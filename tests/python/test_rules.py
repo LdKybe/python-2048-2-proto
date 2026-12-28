@@ -242,13 +242,14 @@ def follow(before: list[int], result: dict) -> list[int]:
     """`motions` のとおりにタイルを動かし、`merges` と `spawned` を加えた盤。"""
     after = [0] * 16
     arrived: dict[int, list[int]] = {}
+    marks: dict[int, list[bool]] = {}
     for motion in result["motions"]:
         arrived.setdefault(motion["to"], []).append(before[motion["from"]])
+        marks.setdefault(motion["to"], []).append(motion["merged"])
         after[motion["to"]] = before[motion["from"]]
-    merged = {m["to"] for m in result["motions"] if m["merged"]}
-    assert merged == {tile["cell"] for tile in result["merges"]}
-    for cell, values in arrived.items():
-        assert len(values) == (2 if cell in merged else 1)
+    # 合体したマスには 2 枚が着き、その両方に印がある。ほかのマスには 1 枚だけが着く
+    merged = {tile["cell"] for tile in result["merges"]}
+    assert marks == {cell: [True, True] if cell in merged else [False] for cell in arrived}
     for tile in result["merges"]:
         assert arrived[tile["cell"]] == [tile["value"] // 2] * 2
         after[tile["cell"]] = tile["value"]
