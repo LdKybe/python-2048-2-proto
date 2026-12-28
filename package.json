@@ -1,0 +1,28 @@
+{
+  "name": "dopa2048",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ブラウザーで遊べる 2048",
+  "type": "module",
+  "engines": { "node": ">=22.22.2 <23" },
+  "scripts": {
+    "test": "vitest run",
+    "coverage": "vitest run --coverage",
+    "mutation": "stryker run",
+    "lint": "eslint . && tsc",
+    "test:browser": "playwright test"
+  },
+  "dependencies": {
+    "@micropython/micropython-webassembly-pyscript": "1.29.0-6"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "@stryker-mutator/core": "10.3.0",
+    "@stryker-mutator/vitest-runner": "10.3.0",
+    "@vitest/coverage-v8": "5.1.2",
+    "eslint": "10.17.0",
+    "jsdom": "31.3.0",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
+  }
+}

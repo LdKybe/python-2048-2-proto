@@ -11,7 +11,7 @@
   - 完了の状態: 新しく取得したリポジトリで `uv sync` のあとに `uv run ruff check` が成功し、`uv run pytest` がテストを 0 件と報告する。
   - _Requirements: 1.2_
 
-- [ ] 1.2 JavaScript の開発環境を作る
+- [x] 1.2 JavaScript の開発環境を作る
   - MicroPython、Vitest、jsdom、StrykerJS、TypeScript、ESLint、Playwright を、設計で決めたバージョンに固定する。
   - 設計の「Commands」にある npm のコマンドを用意する。型の検査は、JSDoc に対して厳しい設定で行う。ESLint の関数の大きさの上限は、1.1 と同じにする。検査の対象には、設定ファイルと `tests/` の JavaScript も含める。
   - カバレッジとミューテーションの対象は `web/js/` とし、`main.js` だけを外す。ミューテーションテストがコードに加えた変更のうち、テストが失敗せず検出できなかったものの一覧を JSON で残す。
