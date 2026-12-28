@@ -676,3 +676,74 @@ describe("W-12 合体の演出", () => {
     expect(shownShake()).toBe("4px");
   });
 });
+
+describe("W-13 効果音", () => {
+  const ON = { best: 0, sound: true };
+  const OFF = { best: 0, sound: false };
+
+  test("合体した操作で、最も大きい数字に合わせた高さの短い音が 1 つ鳴る", () => {
+    start(rows([2, 2, 32, 32], [4, 4, 0, 0]), { settings: ON });
+    press("ArrowLeft");
+    // 64 は 2 の 6 乗なので、220 Hz の 2 倍
+    expect(browser.tones).toHaveLength(1);
+    expect(browser.tones[0]?.frequency).toBeCloseTo(440);
+    expect(browser.tones[0]?.seconds).toBeCloseTo(0.12);
+  });
+
+  test("数字が大きいほど高い音になる", () => {
+    start(rows([2, 2, 0, 0], [0, 0, 1024, 1024]), { settings: ON });
+    press("ArrowLeft");
+    expect(browser.tones[0]?.frequency).toBeCloseTo(220 * 2 ** (11 / 6));
+  });
+
+  test("合体のない操作では鳴らない", () => {
+    start(rows([0, 2, 0, 0]), { settings: ON });
+    press("ArrowLeft");
+    expect(browser.tones).toEqual([]);
+  });
+
+  test("オフなら鳴らない", () => {
+    start(rows([2, 2, 0, 0]), { settings: OFF });
+    press("ArrowLeft");
+    expect(shownNumber("スコア")).toBe(4);
+    expect(browser.tones).toEqual([]);
+  });
+
+  test.each(["pointerdown", "pointerup", "keydown"])(
+    "%s のたびに、止まっている音の機能を再開する",
+    (type) => {
+      start(rows([0, 2, 0, 0]), { settings: ON });
+      const act = () => document.body.dispatchEvent(new Event(type, { bubbles: true }));
+      expect(browser.contexts).toHaveLength(0);
+      act();
+      expect(browser.contexts.map((one) => one.state)).toEqual(["running"]);
+      act();
+      expect(browser.contexts.map((one) => one.resumed)).toEqual([1]);
+      // ほかのアプリから戻ったあとのように、止まってしまった場合
+      for (const one of browser.contexts) one.state = "interrupted";
+      act();
+      expect(browser.contexts.map((one) => [one.state, one.resumed])).toEqual([["running", 2]]);
+    },
+  );
+
+  test("ボタンを押したときも再開する", () => {
+    start(rows([0, 2, 0, 0]), { settings: ON });
+    button("最初からやり直す").dispatchEvent(new Event("pointerup", { bubbles: true }));
+    expect(browser.contexts).toHaveLength(1);
+  });
+
+  test("音の機能がなくても、ゲームを続けられる", () => {
+    browser = installBrowser({ audio: "missing" });
+    start(rows([2, 2, 0, 0]), { settings: ON });
+    pressAndWait("ArrowLeft");
+    expect(shownBoard()).toEqual(rows([4, 2, 0, 0]));
+  });
+
+  test("音を再開できなくても、ゲームを続けられる", async () => {
+    browser = installBrowser({ audio: "refused" });
+    start(rows([2, 2, 0, 0]), { settings: ON });
+    pressAndWait("ArrowLeft");
+    await Promise.resolve();
+    expect(shownBoard()).toEqual(rows([4, 2, 0, 0]));
+  });
+});

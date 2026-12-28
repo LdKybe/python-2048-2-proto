@@ -2,15 +2,23 @@
 
 /** @typedef {{ frequency: number, seconds: number }} Tone 鳴らした音の高さと長さ */
 
-/** @param {Tone[]} tones @param {{ resumed: number }} count */
-function audioContextClass(tones, count) {
+/** @typedef {{ state: string, resumed: number }} Context 作られた `AudioContext` の状態と、再開した回数 */
+
+/** @param {Tone[]} tones @param {Context[]} contexts @param {boolean} refused */
+function audioContextClass(tones, contexts, refused) {
   return class {
     state = "suspended";
-    currentTime = 0;
+    resumed = 0;
+    currentTime = 5;
     destination = {};
 
+    constructor() {
+      contexts.push(this);
+    }
+
     async resume() {
-      count.resumed += 1;
+      if (refused) throw new DOMException("再開できません", "NotAllowedError");
+      this.resumed += 1;
       this.state = "running";
     }
 
@@ -52,20 +60,23 @@ function close() {
 
 /**
  * 代わりの機能を取り付ける。テストごとに呼ぶ。
- * @param {{ audio?: boolean }} [options] `audio` が偽なら、音の機能がないブラウザーにする
+ * @param {{ audio?: "ready" | "missing" | "refused" }} [options]
+ *   `missing` は音の機能がないブラウザー、`refused` は音の再開を断るブラウザー
  */
-export function installBrowser({ audio = true } = {}) {
+export function installBrowser({ audio = "ready" } = {}) {
   /** @type {Tone[]} */
   const tones = [];
-  const audioCount = { resumed: 0 };
+  /** @type {Context[]} */
+  const contexts = [];
   const settings = { reducedMotion: false };
   const target = /** @type {any} */ (window);
-  target.AudioContext = audio ? audioContextClass(tones, audioCount) : undefined;
+  target.AudioContext =
+    audio === "missing" ? undefined : audioContextClass(tones, contexts, audio === "refused");
   target.matchMedia = (/** @type {string} */ query) => ({
     matches: query === "(prefers-reduced-motion: reduce)" && settings.reducedMotion,
   });
   Object.assign(HTMLDialogElement.prototype, { showModal, close });
-  return { tones, audioCount, settings };
+  return { tones, contexts, settings };
 }
 
 /** 開いている確認の画面で Esc キーを押したときの、ブラウザーの動作。 @param {HTMLDialogElement} dialog */

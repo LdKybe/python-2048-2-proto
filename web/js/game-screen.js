@@ -4,6 +4,7 @@ import { createCelebration, createConfirmation, createEnding } from "./dialogs.j
 import { createEffects } from "./effects.js";
 import { move, newGame } from "./engine.js";
 import { listenForMoves } from "./input.js";
+import { createSound } from "./sound.js";
 
 /** @typedef {import("./types.js").Result} Result */
 
@@ -21,11 +22,13 @@ function calculate(run) {
  * @param {HTMLElement} root `index.html` の `#game`。画面の部品を `data-part` で持つ
  * @param {import("./types.js").GameProps} props
  */
-export function mountGame(root, { handle, first, clock, random }) {
+export function mountGame(root, { handle, first, settings, clock, random }) {
   const part = (/** @type {string} */ name) =>
     /** @type {HTMLElement} */ (root.querySelector(`[data-part="${name}"]`));
+  const area = root.ownerDocument.documentElement;
   const view = createBoardView(part("tiles"), clock);
   const effects = createEffects(part("effects"), root, clock);
+  const sound = createSound(area);
   const confirmation = createConfirmation(part, restart);
   const ending = createEnding(part, restart);
   const celebration = createCelebration(part, clock);
@@ -67,6 +70,9 @@ export function mountGame(root, { handle, first, clock, random }) {
     if (!result?.changed) return;
     view.finish();
     accept(result);
+    if (settings.sound && result.merges.length > 0) {
+      sound.play(Math.max(...result.merges.map(({ value }) => value)));
+    }
     view.move(result, () => settle(result));
   }
 
@@ -74,6 +80,6 @@ export function mountGame(root, { handle, first, clock, random }) {
     if (over) restart();
     else confirmation.open();
   });
-  listenForMoves(root.ownerDocument.documentElement, play);
+  listenForMoves(area, play);
   begin(first);
 }
