@@ -1,4 +1,6 @@
 // 組み立てたページを、本物の HTTP で配信し、Chromium で確かめるテスト。
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { gzipSync } from "node:zlib";
 import { expect, test } from "@playwright/test";
 
 /** @typedef {import("@playwright/test").Page} Page */
@@ -149,7 +151,133 @@ test.describe("B-5 見た目", { tag: "@boundary" }, () => {
   }
 });
 
+/** タイルのあるマスの番号と数字。 @param {Page} page */
+function shownTiles(page) {
+  return page.locator(".tile").evaluateAll((tiles) =>
+    Object.fromEntries(
+      tiles.map((tile) => {
+        const { style } = /** @type {HTMLElement} */ (tile);
+        const cell =
+          Number(style.getPropertyValue("--row")) * 4 + Number(style.getPropertyValue("--column"));
+        return [cell, Number(tile.textContent)];
+      }),
+    ),
+  );
+}
+
+/** @typedef {[x: number, y: number]} Point */
+
+/** 盤の外 (見出し) から始めるドラッグ。 @param {Page} page @param {Point} distance */
+async function drag(page, [dx, dy]) {
+  const { x, y } = await titlePoint(page);
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + dx, y + dy, { steps: 5 });
+  await page.mouse.up();
+}
+
+/** ブラウザーに指の操作を送る。スクロールや拡大も、本物の指と同じように起きる。 @param {Page} page @param {Point} distance */
+async function swipe(page, [dx, dy]) {
+  const { x, y } = await titlePoint(page);
+  const session = await page.context().newCDPSession(page);
+  const send = (/** @type {"touchStart" | "touchMove" | "touchEnd"} */ type, /** @type {Point[]} */ points) =>
+    session.send("Input.dispatchTouchEvent", {
+      type,
+      touchPoints: points.map(([left, top]) => ({ x: left, y: top })),
+    });
+  await send("touchStart", [[x, y]]);
+  for (const part of [0.25, 0.5, 0.75, 1]) await send("touchMove", [[x + dx * part, y + dy * part]]);
+  await send("touchEnd", []);
+}
+
+/** @param {Page} page */
+async function titlePoint(page) {
+  const box = await page.getByRole("heading", { name: "dopa2048" }).boundingBox();
+  if (!box) throw new Error("見出しが見えない");
+  return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+}
+
+/** 新しいタイルが、いつも最初の空いたマスに 2 で出るようにして開く。 @param {Page} page */
+async function openWithFixedTiles(page) {
+  await page.addInitScript(() => {
+    // 場所と数字を決める乱数が、交互に使われる
+    let count = 0;
+    Math.random = () => (count++ % 2 === 0 ? 0 : 0.5);
+  });
+  await open(page);
+  expect(await shownTiles(page)).toEqual({ 0: 2, 1: 2 });
+}
+
+/** 「続ける」で盤が残り、「やり直す」で新しいゲームになる。 @param {Page} page */
+async function chooseBoth(page) {
+  const score = page.getByRole("group", { name: "スコア", exact: true });
+  const restart = page.getByRole("button", { name: "最初からやり直す" });
+  const before = await shownTiles(page);
+  await restart.click();
+  await page.getByRole("dialog").getByRole("button", { name: "続ける" }).click();
+  await expect(page.getByRole("dialog")).toBeHidden();
+  expect(await shownTiles(page)).toEqual(before);
+  await expect(score).toHaveText(/スコア\s*8\s*$/);
+
+  await restart.click();
+  await page.getByRole("dialog").getByRole("button", { name: "やり直す" }).click();
+  await expect(score).toHaveText(/スコア\s*0\s*$/);
+  expect(await shownTiles(page)).toEqual({ 0: 2, 1: 2 });
+}
+
 test.describe("B-1 開いて遊ぶ", { tag: "@boundary" }, () => {
+  test("PC の画面の大きさで、キーとドラッグで遊べる。配信元以外と通信しない", async ({
+    page,
+    baseURL,
+  }) => {
+    /** @type {string[]} */
+    const requests = [];
+    page.on("request", (request) => requests.push(request.url()));
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await openWithFixedTiles(page);
+
+    await page.keyboard.press("ArrowLeft");
+    await expect.poll(() => shownTiles(page)).toEqual({ 0: 4, 1: 2 });
+    await page.keyboard.press("s");
+    await expect.poll(() => shownTiles(page)).toEqual({ 0: 2, 12: 4, 13: 2 });
+    await drag(page, [60, 5]);
+    await expect.poll(() => shownTiles(page)).toEqual({ 0: 2, 3: 2, 14: 4, 15: 2 });
+    await drag(page, [5, -60]);
+    await expect.poll(() => shownTiles(page)).toEqual({ 0: 2, 1: 2, 2: 4, 3: 4 });
+    await chooseBoth(page);
+
+    expect(requests.length).toBeGreaterThan(4);
+    expect(requests.filter((url) => !url.startsWith(String(baseURL)))).toEqual([]);
+  });
+
+  test("配信物を圧縮した合計が 400 KB 以下", () => {
+    const files = readdirSync("dist", { recursive: true })
+      .map((name) => `dist/${name}`)
+      .filter((path) => statSync(path).isFile());
+    expect(files.length).toBeGreaterThan(4);
+    const total = files.reduce((sum, path) => sum + gzipSync(readFileSync(path)).length, 0);
+    console.log(`圧縮した合計: ${total} バイト`);
+    expect(total).toBeLessThanOrEqual(400_000);
+  });
+
+  test.describe("スマートフォン", () => {
+    test.use({ viewport: { width: 360, height: 640 }, hasTouch: true, isMobile: true });
+
+    test("スワイプで遊べる。ページは動かない", async ({ page }) => {
+      await openWithFixedTiles(page);
+      await swipe(page, [-60, 5]);
+      await expect.poll(() => shownTiles(page)).toEqual({ 0: 4, 1: 2 });
+      await swipe(page, [5, 200]);
+      await expect.poll(() => shownTiles(page)).toEqual({ 0: 2, 12: 4, 13: 2 });
+      await swipe(page, [60, 5]);
+      await expect.poll(() => shownTiles(page)).toEqual({ 0: 2, 3: 2, 14: 4, 15: 2 });
+      await swipe(page, [5, -60]);
+      await expect.poll(() => shownTiles(page)).toEqual({ 0: 2, 1: 2, 2: 4, 3: 4 });
+      expect(await page.evaluate(() => [scrollX, scrollY, visualViewport?.scale])).toEqual([0, 0, 1]);
+      await chooseBoth(page);
+    });
+  });
+
   for (const viewport of SIZES) {
     test(`${viewport.width}×${viewport.height} で、確認の画面が効果音のボタンを隠さない`, async ({
       page,
