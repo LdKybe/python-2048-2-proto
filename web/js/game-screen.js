@@ -5,6 +5,7 @@ import { createEffects } from "./effects.js";
 import { move, newGame } from "./engine.js";
 import { listenForMoves } from "./input.js";
 import { createSound } from "./sound.js";
+import { saveBest, saveSound } from "./storage.js";
 
 /** @typedef {import("./types.js").Result} Result */
 
@@ -22,7 +23,7 @@ function calculate(run) {
  * @param {HTMLElement} root `index.html` の `#game`。画面の部品を `data-part` で持つ
  * @param {import("./types.js").GameProps} props
  */
-export function mountGame(root, { handle, first, settings, clock, random }) {
+export function mountGame(root, { handle, first, settings, storage, clock, random }) {
   const part = (/** @type {string} */ name) =>
     /** @type {HTMLElement} */ (root.querySelector(`[data-part="${name}"]`));
   const area = root.ownerDocument.documentElement;
@@ -33,6 +34,12 @@ export function mountGame(root, { handle, first, settings, clock, random }) {
   const ending = createEnding(part, restart);
   const celebration = createCelebration(part, clock);
   let { state, over } = first;
+  let soundOn = settings.sound;
+
+  function showSound() {
+    part("sound").setAttribute("aria-pressed", String(soundOn));
+    part("sound-state").textContent = soundOn ? "オン" : "オフ";
+  }
 
   /** 結果を今の状態にし、スコアを表示する。 @param {Result} result */
   function accept(result) {
@@ -69,17 +76,24 @@ export function mountGame(root, { handle, first, settings, clock, random }) {
     const result = calculate(() => move(handle, random, state, direction));
     if (!result?.changed) return;
     view.finish();
+    if (result.state.best > state.best) saveBest(storage, result.state.best);
     accept(result);
-    if (settings.sound && result.merges.length > 0) {
+    if (soundOn && result.merges.length > 0) {
       sound.play(Math.max(...result.merges.map(({ value }) => value)));
     }
     view.move(result, () => settle(result));
   }
 
+  part("sound").addEventListener("click", () => {
+    soundOn = !soundOn;
+    showSound();
+    saveSound(storage, soundOn);
+  });
   part("restart").addEventListener("click", () => {
     if (over) restart();
     else confirmation.open();
   });
   listenForMoves(area, play);
+  showSound();
   begin(first);
 }

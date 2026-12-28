@@ -2,7 +2,14 @@
 import { beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 import { mountGame } from "../../web/js/game-screen.js";
 import { installBrowser, pressEscape } from "./browser.js";
-import { createClock, createRandom, createStorage, loadRules, openPage } from "./helpers.js";
+import {
+  createBrokenStorage,
+  createClock,
+  createRandom,
+  createStorage,
+  loadRules,
+  openPage,
+} from "./helpers.js";
 
 /** @typedef {import("../../web/js/types.js").GameProps} GameProps */
 
@@ -745,5 +752,118 @@ describe("W-13 効果音", () => {
     pressAndWait("ArrowLeft");
     await Promise.resolve();
     expect(shownBoard()).toEqual(rows([4, 2, 0, 0]));
+  });
+});
+
+/** 保存されているデータ。1 件だけでなければ失敗する。 @param {ReturnType<typeof createStorage>} storage */
+function saved(storage) {
+  expect([...storage.data.keys()]).toEqual(["dopa2048"]);
+  return JSON.parse(storage.data.get("dopa2048") ?? "");
+}
+
+describe("W-7 ベストスコアを保存する", () => {
+  const BOARD = rows([2, 2, 0, 0]);
+
+  test("ベストスコアを超えたときに保存する", () => {
+    const storage = createStorage();
+    start(BOARD, { score: 10, best: 13, storage });
+    press("ArrowLeft");
+    expect(saved(storage)).toEqual({ version: 1, best: 14, sound: true });
+  });
+
+  test("超えていなければ保存しない", () => {
+    const storage = createStorage();
+    start(BOARD, { score: 10, best: 14, storage });
+    pressAndWait("ArrowLeft");
+    expect(storage.data.size).toBe(0);
+  });
+
+  test.each([
+    [13, 14],
+    [15, 15],
+  ])("ほかのタブが %i を保存していれば、%i になる", (other, expected) => {
+    const storage = createStorage();
+    start(BOARD, { score: 10, best: 10, storage });
+    storage.setItem("dopa2048", JSON.stringify({ version: 1, best: other, sound: false }));
+    press("ArrowLeft");
+    expect(saved(storage)).toEqual({ version: 1, best: expected, sound: false });
+  });
+
+  test("この版で定義していない項目は残す", () => {
+    const before = { version: 2, best: 1, sound: true, theme: "neon" };
+    const storage = createStorage({ dopa2048: JSON.stringify(before) });
+    start(BOARD, { score: 10, best: 10, storage });
+    press("ArrowLeft");
+    expect(saved(storage)).toEqual({ ...before, best: 14 });
+  });
+
+  test.each(["{", "null", "[1]", "3", '{"version":"1","best":-5,"sound":"on"}', '{"best":1.5}'])(
+    "壊れたデータ %s は、正しい形に直す",
+    (text) => {
+      const storage = createStorage({ dopa2048: text });
+      start(BOARD, { score: 10, best: 10, storage });
+      press("ArrowLeft");
+      expect(saved(storage)).toEqual({ version: 1, best: 14, sound: true });
+    },
+  );
+
+  test("保存に失敗しても続けられる", () => {
+    start(BOARD, { score: 10, best: 10, storage: createBrokenStorage() });
+    pressAndWait("ArrowLeft");
+    expect(shownBoard()).toEqual(rows([4, 2, 0, 0]));
+    expect(shownNumber("ベストスコア")).toBe(14);
+  });
+});
+
+describe("W-14 効果音の切り替え", () => {
+  /** ボタンの状態と文字 */
+  const shownSound = () => {
+    const toggle = button("効果音");
+    return [toggle.getAttribute("aria-pressed"), toggle.textContent?.replace(/\s+/g, " ").trim()];
+  };
+  const ON = ["true", "効果音 オン"];
+  const OFF = ["false", "効果音 オフ"];
+
+  test.each([
+    [true, ON],
+    [false, OFF],
+  ])("渡された設定 (%s) で始まる", (sound, expected) => {
+    start(rows([2, 2, 0, 0]), { settings: { best: 0, sound } });
+    expect(shownSound()).toEqual(expected);
+  });
+
+  test("押すたびに、表示、音、保存した設定が変わる", () => {
+    const storage = createStorage({ dopa2048: '{"version":1,"best":70,"sound":true}' });
+    start(rows([2, 2, 4, 0]), { best: 70, storage });
+    button("効果音").click();
+    expect(shownSound()).toEqual(OFF);
+    expect(saved(storage)).toEqual({ version: 1, best: 70, sound: false });
+    pressAndWait("ArrowLeft"); // [4, 4, 2, 0] になる
+    expect(browser.tones).toEqual([]);
+
+    button("効果音").click();
+    expect(shownSound()).toEqual(ON);
+    expect(saved(storage)).toEqual({ version: 1, best: 70, sound: true });
+    pressAndWait("ArrowLeft");
+    expect(browser.tones).toHaveLength(1);
+  });
+
+  test("確認中も表示され、終了後も押せる", () => {
+    const storage = createStorage();
+    start(LAST_MOVE, { storage });
+    button("最初からやり直す").click();
+    expect(shownSound()).toEqual(ON);
+    button("続ける").click();
+    pressAndWait("ArrowLeft");
+    expect(ending()).not.toBeNull();
+    button("効果音").click();
+    expect(shownSound()).toEqual(OFF);
+    expect(saved(storage).sound).toBe(false);
+  });
+
+  test("保存に失敗しても、切り替えられる", () => {
+    start(rows([2, 2, 0, 0]), { storage: createBrokenStorage() });
+    button("効果音").click();
+    expect(shownSound()).toEqual(OFF);
   });
 });
