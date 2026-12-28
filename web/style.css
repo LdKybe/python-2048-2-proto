@@ -4,3 +4,27 @@ body {
   color: #e8e8ff;
   font-family: system-ui, sans-serif;
 }
+
+/* 盤とタイル */
+
+.board {
+  position: relative;
+  width: min(92vw, 520px);
+  aspect-ratio: 1;
+  container-type: inline-size;
+}
+
+.tiles {
+  position: absolute;
+  inset: 0;
+}
+
+.tile {
+  position: absolute;
+  width: 25%;
+  height: 25%;
+  display: grid;
+  place-items: center;
+  transform: translate(calc(var(--column) * 100%), calc(var(--row) * 100%));
+  transition: transform 120ms ease-out;
+}

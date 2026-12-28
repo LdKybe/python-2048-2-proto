@@ -9,16 +9,15 @@ import { listenForMoves } from "./input.js";
  * @param {HTMLElement} root `index.html` の `#game`。画面の部品を `data-part` で持つ
  * @param {import("./types.js").GameProps} props
  */
-export function mountGame(root, { handle, first, random }) {
+export function mountGame(root, { handle, first, clock, random }) {
   const part = (/** @type {string} */ name) =>
     /** @type {HTMLElement} */ (root.querySelector(`[data-part="${name}"]`));
-  const view = createBoardView(part("tiles"));
+  const view = createBoardView(part("tiles"), clock);
   let { state } = first;
 
-  function showState() {
+  function showScores() {
     part("score").textContent = String(state.score);
     part("best").textContent = String(state.best);
-    view.show(state.board);
   }
 
   /** @param {import("./types.js").Direction} direction */
@@ -32,10 +31,13 @@ export function mountGame(root, { handle, first, random }) {
       return;
     }
     if (!result.changed) return;
+    view.finish();
     state = result.state;
-    showState();
+    showScores();
+    view.move(result, () => {});
   }
 
   listenForMoves(root.ownerDocument.documentElement, play);
-  showState();
+  showScores();
+  view.render(first);
 }

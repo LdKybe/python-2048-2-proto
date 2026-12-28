@@ -53,16 +53,25 @@ function start(board, { score = 0, best = 0, ...props } = {}) {
   });
 }
 
-/** 表示されているタイル。同じマスに 2 枚あれば失敗する。 */
+/** 表示されている盤。同じマスに 2 枚あれば失敗する。 */
 function shownBoard() {
   const board = Array(16).fill(0);
-  for (const tile of document.querySelectorAll(".tile")) {
-    const { style } = /** @type {HTMLElement} */ (tile);
-    const cell = Number(style.getPropertyValue("--row")) * 4 + Number(style.getPropertyValue("--column"));
+  for (const [cell = -1, value] of shownTiles()) {
     expect(board[cell]).toBe(0);
-    board[cell] = Number(tile.textContent);
+    board[cell] = value;
   }
   return board;
+}
+
+/** 表示されているタイルの、行き先のマスと数字。同じマスに 2 枚あってもよい。 */
+function shownTiles() {
+  return [...document.querySelectorAll(".tile")]
+    .map((tile) => {
+      const { style } = /** @type {HTMLElement} */ (tile);
+      const row = Number(style.getPropertyValue("--row"));
+      return [row * 4 + Number(style.getPropertyValue("--column")), Number(tile.textContent)];
+    })
+    .sort(([a = 0, x = 0], [b = 0, y = 0]) => a - b || x - y);
 }
 
 /** ラベルの付いた数字。 @param {string} label */
@@ -169,5 +178,75 @@ describe("W-6 操作の結果を表示する", () => {
     start(rows([0, 0, 0, 2]), { random: () => 1 - 2 ** -53 });
     pressAndWait("ArrowLeft");
     expect(shownBoard()).toEqual([2, ...Array(14).fill(0), 2]);
+  });
+});
+
+describe("W-16 タイルを滑らかに動かす", () => {
+  test("120 ミリ秒の間は、合体する前のタイルが行き先へ動き、そのあとで合体と新しいタイルを表示する", () => {
+    start(rows([2, 0, 2, 4]));
+    press("ArrowLeft");
+    const moving = [
+      [0, 2],
+      [0, 2],
+      [1, 4],
+    ];
+    expect(shownTiles()).toEqual(moving);
+    clock.advance(119);
+    expect(shownTiles()).toEqual(moving);
+    clock.advance(1);
+    expect(shownBoard()).toEqual(rows([4, 4, 2, 0]));
+    // 現れ方のアニメーションは、合体したタイルと新しいタイルだけに付く
+    const arrivals = [...document.querySelectorAll(".tile")].map(
+      (tile) => /** @type {HTMLElement} */ (tile).dataset.arrival,
+    );
+    expect(arrivals).toEqual(["merged", undefined, "spawned"]);
+  });
+
+  test("スコアは、移動が終わる前に変わる", () => {
+    start(rows([2, 2, 0, 0]));
+    press("ArrowLeft");
+    expect(shownNumber("スコア")).toBe(4);
+  });
+
+  test("移動の途中で次の操作をすると、前の合体と新しいタイルを表示してから動かす", () => {
+    start(rows([2, 2, 0, 0]));
+    press("ArrowLeft"); // [4, 2, 0, 0] になる
+    clock.advance(60);
+    press("ArrowRight"); // [0, 0, 4, 2] に動き、左上に 2 が出る
+    expect(shownTiles()).toEqual([
+      [2, 4],
+      [3, 2],
+    ]);
+    // 前の移動のタイマーは残っていない
+    clock.advance(119);
+    expect(shownTiles()).toHaveLength(2);
+    clock.advance(1);
+    expect(shownBoard()).toEqual(rows([2, 0, 4, 2]));
+  });
+
+  test("動かない操作は、途中の移動を止めない", () => {
+    start(rows([0, 2, 0, 0]));
+    press("ArrowLeft"); // [2, 2, 0, 0] になる
+    press("ArrowUp");
+    expect(shownTiles()).toEqual([[0, 2]]);
+    clock.advance(120);
+    expect(shownBoard()).toEqual(rows([2, 2, 0, 0]));
+  });
+
+  test("素早く続けて操作しても、最後の盤が状態と同じになる", () => {
+    /** @type {string[]} */
+    const answers = [];
+    const spy = (/** @type {string} */ request) => {
+      answers.push(handle(request));
+      return /** @type {string} */ (answers.at(-1));
+    };
+    start(rows([2, 2, 4, 8], [2, 0, 4, 0], [0, 16, 0, 2]), { handle: spy });
+    for (const code of ["ArrowLeft", "ArrowUp", "ArrowRight", "ArrowDown", "ArrowLeft"]) {
+      press(code);
+      clock.advance(30);
+    }
+    clock.advance(120);
+    expect(answers).toHaveLength(5);
+    expect(shownBoard()).toEqual(JSON.parse(answers.at(-1) ?? "").state.board);
   });
 });
