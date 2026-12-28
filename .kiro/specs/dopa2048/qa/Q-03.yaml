@@ -35,6 +35,6 @@ answer:
   selected: [A]
   text: ''
 conclusion: 'ゲームの基本ルールは、元の 2048 と同じにする。'
-affects: ''
+affects: 'requirements 2.1, 2.5-2.11, 3.2, 3.3, 4.3-4.5, 4.9, Out of scope'
 changed_by: ''
 history: []

@@ -35,6 +35,6 @@ answer:
   selected: [A]
   text: ''
 conclusion: 'オンとオフを切り替えられる効果音を付け、振動と結果の共有は付けない。'
-affects: ''
+affects: 'requirements 6.1, 6.2, 6.4, 6.5, Out of scope'
 changed_by: ''
 history: []

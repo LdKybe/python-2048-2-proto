@@ -32,6 +32,6 @@ answer:
   selected: [B]
   text: ''
 conclusion: '合体したときの演出は、数字が大きいほど派手にする。'
-affects: ''
+affects: 'requirements 5.4-5.6'
 changed_by: ''
 history: []

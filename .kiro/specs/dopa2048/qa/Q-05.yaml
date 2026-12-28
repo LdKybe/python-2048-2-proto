@@ -32,6 +32,6 @@ answer:
   selected: [B]
   text: ''
 conclusion: '2048 を作ったあとは、短い演出だけを出し、止めずに続ける。'
-affects: ''
+affects: 'requirements 4.1, 4.2'
 changed_by: ''
 history: []

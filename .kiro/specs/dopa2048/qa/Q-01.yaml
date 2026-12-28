@@ -34,6 +34,6 @@ answer:
   selected: [A]
   text: ''
 conclusion: 'ゲームの計算をする Python は、ブラウザーの中で動かす。'
-affects: ''
+affects: 'brief: Approach; requirements 1.3'
 changed_by: ''
 history: []

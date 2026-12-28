@@ -29,6 +29,6 @@ answer:
   selected: [B]
   text: ''
 conclusion: 'タイルは、PC では矢印キー、WASD キー、マウスのドラッグで、スマートフォンではスワイプで動かす。'
-affects: ''
+affects: 'requirements 2.2-2.4'
 changed_by: ''
 history: []

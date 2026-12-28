@@ -16,20 +16,21 @@ findings:
   リポジトリ LdKybe/python-2048-2-proto は公開設定で、プラグインの設定ファイルのほかには何もない（GitHub の API と git ls-files で確認）。
   既存の機能がないので、削除される動作もない。
 - |
-  元の 2048 のルール: 最初のタイルは 2 枚、増えるタイルは 90% が 2、残りが 4。達成後に続けるかを選べる。途中の盤面とベストスコアはブラウザーに保存する。ライセンスは MIT。
+  元の 2048 のルール: 最初のタイルは 2 枚、増えるタイルは 90% が 2、残りが 4。動かす向きの奥にあるタイルから合体し、どのタイルも動かない操作ではタイルは増えない。達成後に続けるかを選べる。途中の盤面とベストスコアはブラウザーに保存する。ライセンスは MIT。
   出典: https://github.com/gabrielecirulli/2048 （js/game_manager.js と LICENSE.txt を確認）
 - |
   ブラウザーの中で Python を動かす Pyodide の最新版は 314.0.8、ライセンスは MPL-2.0。
   実行に必要な主なファイル（本体、標準ライブラリ、起動用のプログラム）は、gzip で圧縮すると合計約 6.3 MB（2026-12-28 に配布物を取得して計測）。
   出典: https://registry.npmjs.org/pyodide/latest
 - |
-  Pyodide の初期化は 4〜5 秒という記述がある（検索結果の要約だけで確認。測定した端末は不明）。スマートフォンでの値は見つからなかった。設計で実際に測る必要がある。
-  出典: https://pyodide-ryanking13.readthedocs.io/en/stable/project/roadmap.html
+  Pyodide の初期化は 4〜5 秒という記述がある（公式の文書で確認。測定した端末は不明）。スマートフォンでの値は見つからなかった。設計で実際に測る必要がある。
+  出典: https://github.com/pyodide/pyodide （docs/project/roadmap.md）
 - |
   iPhone の Safari は振動の機能（Vibration API）に対応していない（検索結果の要約だけで確認）。
   出典: https://caniuse.com/vibration
 - |
-  GitHub Pages が公開リポジトリで無料で使え、サーバー側のプログラムを動かせないことは、一般的な知識による。公式の説明ページは、このセッションのネットワーク設定のため開けなかった。設計の前に確認する。
+  GitHub Pages は、公開リポジトリなら無料のアカウントで使え、HTML、CSS、JavaScript のファイルを配信する（公式の文書の元ファイルで確認）。
+  出典: https://github.com/github/docs （content/pages/getting-started-with-github-pages/）
 - |
   Q-01 から Q-11 の回答（2026-12-28）で前提がなくなった質問:
   公開に使うサーバーと費用（Q-01 が A）、盤の大きさと加えるルール（Q-03 が A）、戻せる回数とスコアの扱い（Q-08 で C を選ばなかった）。

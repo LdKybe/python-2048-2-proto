@@ -33,6 +33,6 @@ answer:
   selected: [A]
   text: ''
 conclusion: '画面の言語は、日本語だけにする。'
-affects: ''
+affects: 'requirements 4.3, 5.7, Out of scope'
 changed_by: ''
 history: []

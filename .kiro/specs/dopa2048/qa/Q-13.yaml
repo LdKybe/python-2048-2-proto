@@ -30,6 +30,6 @@ answer:
   selected: [A]
   text: ''
 conclusion: '読み込みに失敗したら、案内と「もう一度読み込む」ボタンを出し、通信なしで遊べる機能は付けない。'
-affects: ''
+affects: 'requirements 1.4, 1.5, Out of scope'
 changed_by: ''
 history: []

@@ -29,6 +29,6 @@ answer:
   selected: [A]
   text: ''
 conclusion: 'ベストスコアは、遊んだ端末のブラウザーに保存する。'
-affects: ''
+affects: 'requirements 1.1, 3.4, 3.5, Out of scope'
 changed_by: ''
 history: []

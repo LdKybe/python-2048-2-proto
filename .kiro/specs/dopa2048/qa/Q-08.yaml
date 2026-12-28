@@ -34,6 +34,6 @@ answer:
   selected: [B]
   text: ''
 conclusion: '途中で最初からやり直すときに確認の画面を出し、続きから遊べる機能と 1 手戻せる機能は付けない。'
-affects: ''
+affects: 'requirements 1.6, 4.6-4.8, Out of scope'
 changed_by: ''
 history: []

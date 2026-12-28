@@ -29,6 +29,6 @@ answer:
   selected: [B]
   text: ''
 conclusion: '効果音は、最初からオンにする。'
-affects: ''
+affects: 'requirements 6.1, 6.3-6.6'
 changed_by: ''
 history: []
