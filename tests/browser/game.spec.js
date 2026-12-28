@@ -122,11 +122,41 @@ function isWholePageVisible(page) {
   });
 }
 
+/** 完了の条件にある 3 つと、小さいスマートフォン、低くて狭い横向きの画面 */
 const SIZES = [
   { width: 360, height: 640 },
   { width: 667, height: 375 },
   { width: 1280, height: 720 },
+  { width: 320, height: 568 },
+  { width: 640, height: 480 },
 ];
+
+/** 本物のルールで、決まった盤から始める。 @param {Page} page @param {number[]} board */
+async function openBoard(page, board) {
+  const first = {
+    state: { board, score: 0, best: 0 },
+    over: false,
+    changed: true,
+    made2048: false,
+    motions: [],
+    merges: [],
+    spawned: [],
+  };
+  const body = `
+    import { mountGame } from "./game-screen.js";
+    import { connectRules, fetchParts } from "./runtime.js";
+    mountGame(document.querySelector("#game"), {
+      handle: connectRules(await fetchParts(new URL(".", import.meta.url))),
+      first: ${JSON.stringify(first)},
+      settings: { best: 0, sound: false },
+      storage: localStorage,
+      clock: { setTimeout: (run, ms) => setTimeout(run, ms), clearTimeout: (id) => clearTimeout(id) },
+      random: Math.random,
+    });
+    document.documentElement.dataset.phase = "playing";`;
+  await page.route("**/main.js", (route) => route.fulfill({ contentType: "text/javascript", body }));
+  await open(page);
+}
 
 test.describe("B-5 見た目", { tag: "@boundary" }, () => {
   for (const viewport of SIZES) {
@@ -149,6 +179,45 @@ test.describe("B-5 見た目", { tag: "@boundary" }, () => {
       }
     });
   }
+});
+
+test.describe("B-5 演出のあいだ", { tag: "@boundary" }, () => {
+  // 512×384 では、数字は 16 px より小さくなるが、画面には収まる
+  for (const viewport of [...SIZES, { width: 512, height: 384 }]) {
+    test(`${viewport.width}×${viewport.height} で、合体の演出がページからはみ出さない`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      const row = [0, 0, 1024, 1024];
+      await openBoard(page, [...row, ...Array(8).fill(0), ...row]);
+      await page.keyboard.press("ArrowRight");
+      await expect(page.locator(".particle").first()).toBeAttached();
+      expect(await isWholePageVisible(page)).toBe(true);
+      const sizes = await page.evaluate(async () => {
+        const seen = new Set();
+        const end = performance.now() + 500;
+        while (performance.now() < end) {
+          const { scrollWidth, scrollHeight } = document.documentElement;
+          seen.add([scrollWidth, scrollHeight, innerWidth, innerHeight].join());
+          await new Promise(requestAnimationFrame);
+        }
+        return [...seen];
+      });
+      const { width, height } = viewport;
+      expect(sizes).toEqual([[width, height, width, height].join()]);
+    });
+  }
+
+  test("タイルは 120 ミリ秒かけて滑らかに動く", async ({ page }) => {
+    await openBoard(page, [0, 0, 0, 2, ...Array(12).fill(0)]);
+    const moving = await page.evaluate(() => {
+      const press = new KeyboardEvent("keydown", { code: "ArrowLeft", bubbles: true });
+      document.body.dispatchEvent(press);
+      return document
+        .getAnimations()
+        .filter((one) => one instanceof CSSTransition)
+        .map((one) => [one.transitionProperty, one.effect?.getComputedTiming().duration]);
+    });
+    expect(moving).toEqual([["translate", 120]]);
+  });
 });
 
 /** タイルのあるマスの番号と数字。 @param {Page} page */
@@ -214,6 +283,7 @@ async function chooseBoth(page) {
   const restart = page.getByRole("button", { name: "最初からやり直す" });
   const before = await shownTiles(page);
   await restart.click();
+  await expect(page.getByRole("dialog", { name: "最初からやり直しますか？" })).toBeVisible();
   await page.getByRole("dialog").getByRole("button", { name: "続ける" }).click();
   await expect(page.getByRole("dialog")).toBeHidden();
   expect(await shownTiles(page)).toEqual(before);

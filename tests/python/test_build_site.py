@@ -114,3 +114,12 @@ def test_build_stops_without_touching_anything(tmp_path, capsys):
         if "/" in foreign:
             (out / foreign).parent.rmdir()
     assert build(tmp_path) == before
+
+
+def test_build_refuses_an_output_that_is_a_file(tmp_path, capsys):
+    make_repository(tmp_path)
+    out = tmp_path / "dist"
+    out.write_text("mine")
+    assert build_site.main(["--root", str(tmp_path)]) == 1
+    assert str(out) in capsys.readouterr().err
+    assert out.read_text() == "mine"

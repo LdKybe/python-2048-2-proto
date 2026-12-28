@@ -2,6 +2,20 @@
 
 const SECONDS = 0.12;
 
+/** @param {AudioContext} context @param {number} value */
+function playTone(context, value) {
+  const now = context.currentTime;
+  const oscillator = context.createOscillator();
+  const gain = context.createGain();
+  oscillator.type = "triangle";
+  oscillator.frequency.value = 220 * 2 ** (Math.log2(value) / 6);
+  gain.gain.setValueAtTime(0.25, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + SECONDS);
+  oscillator.connect(gain).connect(context.destination);
+  oscillator.start(now);
+  oscillator.stop(now + SECONDS);
+}
+
 /**
  * 音を出せないブラウザーでは、何も鳴らさずに続ける。
  * @param {HTMLElement} area 操作を受け取る場所
@@ -28,16 +42,11 @@ export function createSound(area) {
     /** 1 つの音を鳴らす。 @param {number} value 合体してできた数字。大きいほど高い音にする */
     play(value) {
       if (!context) return;
-      const now = context.currentTime;
-      const oscillator = context.createOscillator();
-      const gain = context.createGain();
-      oscillator.type = "triangle";
-      oscillator.frequency.value = 220 * 2 ** (Math.log2(value) / 6);
-      gain.gain.setValueAtTime(0.25, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + SECONDS);
-      oscillator.connect(gain).connect(context.destination);
-      oscillator.start(now);
-      oscillator.stop(now + SECONDS);
+      try {
+        playTone(context, value);
+      } catch {
+        // 音を出せなくても、ゲームは続ける
+      }
     },
   };
 }

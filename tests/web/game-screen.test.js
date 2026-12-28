@@ -313,7 +313,7 @@ describe("W-5 ドラッグとスワイプで動かす", () => {
   /** @param {string} type @param {number} x @param {number} y @param {PointerEventInit & { on?: Element }} [options] */
   function point(type, x, y, { on = document.body, ...options } = {}) {
     const buttons = type === "pointerup" ? 0 : 1;
-    const init = { pointerId: 1, pointerType: "mouse", buttons, clientX: x, clientY: y, ...options };
+    const init = { pointerId: 1, isPrimary: true, pointerType: "mouse", buttons, clientX: x, clientY: y, ...options };
     on.dispatchEvent(new PointerEvent(type, { bubbles: true, ...init }));
   }
 
@@ -390,19 +390,20 @@ describe("W-5 ドラッグとスワイプで動かす", () => {
     expect(moves()).toBe(0);
   });
 
-  test("離したことが届かないまま押し直したら、押し直した場所から数える", () => {
+  // マウスの番号は同じままだが、指の番号は、触れるたびに変わる
+  test.each([1, 7])("離したことが届かないまま押し直したら、そこから数える (番号 %i)", (pointerId) => {
     const moves = countMoves();
     point("pointerdown", 100, 100);
-    point("pointerdown", 300, 100);
-    point("pointermove", 310, 100);
+    point("pointerdown", 300, 100, { pointerId });
+    point("pointermove", 310, 100, { pointerId });
     expect(moves()).toBe(0);
-    point("pointermove", 324, 100);
+    point("pointermove", 324, 100, { pointerId });
     expect(moves()).toBe(1);
   });
 
   test("2 本目の指は無視し、1 本目の指はそのまま使える", () => {
     const moves = countMoves();
-    const second = { pointerId: 2, pointerType: "touch" };
+    const second = { pointerId: 2, isPrimary: false, pointerType: "touch" };
     const first = { pointerType: "touch" };
     point("pointerdown", 100, 100, first);
     point("pointerdown", 300, 100, second);
@@ -765,6 +766,14 @@ describe("W-13 効果音", () => {
     start(rows([0, 2, 0, 0]), { settings: ON });
     button("最初からやり直す").dispatchEvent(new Event("pointerup", { bubbles: true }));
     expect(browser.contexts).toHaveLength(1);
+  });
+
+  test("音を作るところで失敗しても、盤は新しくなる", () => {
+    browser = installBrowser({ audio: "broken" });
+    start(rows([2, 2, 0, 0]), { settings: ON });
+    pressAndWait("ArrowLeft");
+    expect(shownBoard()[0]).toBe(4);
+    expect(shownNumber("スコア")).toBe(4);
   });
 
   test("音の機能がなくても、ゲームを続けられる", () => {

@@ -55,8 +55,8 @@ function listenForDrags(area, onMove) {
 
   area.addEventListener("pointerdown", (event) => {
     if (event.button !== 0 || /** @type {Element} */ (event.target).closest("button, dialog")) return;
-    // 画面の外で離したときは、離したことが届かない。同じマウスで押し直したら、数え直す
-    if (held && held.id !== event.pointerId) return;
+    // 2 本目の指は無視する。離したことが届かないことがあるので、最初の指かマウスで押し直したら数え直す
+    if (held && !event.isPrimary) return;
     held = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false };
   });
 

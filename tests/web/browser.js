@@ -4,6 +4,8 @@
 
 /** @typedef {{ frequency: number, seconds: number, fade: Fade }} Tone 出口までつながって、鳴った音 */
 
+/** @typedef {"ready" | "missing" | "refused" | "broken"} Audio */
+
 /** @typedef {{ state: string, resumed: number }} Context 作られた `AudioContext` の状態と、再開した回数 */
 
 /** 音の部品。`next` は、つないだ先の部品。 @param {object} parts @returns {any} */
@@ -19,8 +21,8 @@ function createNode(parts) {
   };
 }
 
-/** @param {Tone[]} tones @param {Context[]} contexts @param {boolean} refused */
-function audioContextClass(tones, contexts, refused) {
+/** @param {Tone[]} tones @param {Context[]} contexts @param {Audio} audio */
+function audioContextClass(tones, contexts, audio) {
   const destination = createNode({});
   return class {
     state = "suspended";
@@ -33,7 +35,7 @@ function audioContextClass(tones, contexts, refused) {
     }
 
     async resume() {
-      if (refused) throw new DOMException("再開できません", "NotAllowedError");
+      if (audio === "refused") throw new DOMException("再開できません", "NotAllowedError");
       this.resumed += 1;
       this.state = "running";
     }
@@ -55,6 +57,7 @@ function audioContextClass(tones, contexts, refused) {
     }
 
     createOscillator() {
+      if (audio === "broken") throw new DOMException("音を作れません", "InvalidStateError");
       const frequency = { value: 0 };
       let startedAt = 0;
       const oscillator = createNode({
@@ -89,8 +92,9 @@ function close() {
 
 /**
  * 代わりの機能を取り付ける。テストごとに呼ぶ。
- * @param {{ audio?: "ready" | "missing" | "refused" }} [options]
- *   `missing` は音の機能がないブラウザー、`refused` は音の再開を断るブラウザー
+ * @param {{ audio?: Audio }} [options]
+ *   `missing` は音の機能がないブラウザー、`refused` は音の再開を断るブラウザー、
+ *   `broken` は音を作るところで失敗するブラウザー
  */
 export function installBrowser({ audio = "ready" } = {}) {
   /** @type {Tone[]} */
@@ -100,7 +104,7 @@ export function installBrowser({ audio = "ready" } = {}) {
   const settings = { reducedMotion: false };
   const target = /** @type {any} */ (window);
   target.AudioContext =
-    audio === "missing" ? undefined : audioContextClass(tones, contexts, audio === "refused");
+    audio === "missing" ? undefined : audioContextClass(tones, contexts, audio);
   target.matchMedia = (/** @type {string} */ query) => ({
     matches: query === "(prefers-reduced-motion: reduce)" && settings.reducedMotion,
   });

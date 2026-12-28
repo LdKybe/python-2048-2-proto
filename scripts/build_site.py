@@ -29,7 +29,7 @@ def main(argv: list[str]) -> int:
     if missing:
         print(f"ファイルがありません: {', '.join(missing)}", file=sys.stderr)
         return 1
-    if out.exists() and not all(_is_ours(entry) for entry in out.iterdir()):
+    if out.exists() and not (out.is_dir() and all(_is_ours(entry) for entry in out.iterdir())):
         print(f"関係のないファイルがあるので、中止しました: {out}", file=sys.stderr)
         return 1
     if out.exists():
