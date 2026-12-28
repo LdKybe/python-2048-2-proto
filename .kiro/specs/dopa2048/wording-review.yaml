@@ -14,5 +14,5 @@ qa/Q-13.yaml: { hash: 255bc2189689cb0115e0c0f4e6d70b1bbafee09d, reviews: 2, by: 
 brief.md: { hash: f319e0af96bf0ab0b95167a9ba7c72b4cecac8ef, reviews: 2, by: reader }
 requirements.md: { hash: 73987727665e68cebe44a0c9e08c889abb113218, reviews: 2, by: reader }
 research.md: { hash: 109d6ada984509199dbec4b24d479800d5a04ee1, reviews: 1, by: reader }
-design.md: { hash: 78b70baef2eb0d2b36f2e5f8b23c7702d6ff40b2, reviews: 2, by: reader }
-tasks.md: { hash: 7b52cf10dfa3d81137b976171db35988173e8db2, reviews: 2, by: reader }
+design.md: { hash: 922fbffbee91444ad2089232e5b13dbda56c9c18, reviews: 2, by: reader }
+tasks.md: { hash: a14d1e82fefd497c01fdc8cbc4645da8f35f7b9d, reviews: 2, by: reader }
