@@ -191,13 +191,15 @@ test.describe("B-5 演出のあいだ", { tag: "@boundary" }, () => {
       await page.keyboard.press("ArrowRight");
       await expect(page.locator(".particle").first()).toBeAttached();
       expect(await isWholePageVisible(page)).toBe(true);
-      const sizes = await page.evaluate(async () => {
+      // 時間がたつのを待たず、演出を少しずつ進めて測る
+      const sizes = await page.evaluate(() => {
         const seen = new Set();
-        const end = performance.now() + 500;
-        while (performance.now() < end) {
+        const animations = document.getAnimations();
+        for (const one of animations) one.pause();
+        for (let at = 0; at <= 1000; at += 20) {
+          for (const one of animations) one.currentTime = at;
           const { scrollWidth, scrollHeight } = document.documentElement;
           seen.add([scrollWidth, scrollHeight, innerWidth, innerHeight].join());
-          await new Promise(requestAnimationFrame);
         }
         return [...seen];
       });
