@@ -494,3 +494,58 @@ describe("W-10 途中でやり直す", () => {
     log.mockRestore();
   });
 });
+
+describe("W-8 2048 の達成を祝う", () => {
+  const celebration = () => shownText('.board [role="status"]');
+  /** 左に動かすと 2048 が 1 枚できる。右の 2 組は、そのあとの操作でまた 2048 になる */
+  const BEFORE = rows([1024, 1024, 0, 0], [0, 512, 512, 1024]);
+
+  test("2048 ができると、移動が終わったところで表示し、2 秒で消える", () => {
+    start(BEFORE);
+    expect(celebration()).toBe("");
+    press("ArrowLeft");
+    clock.advance(119);
+    expect(celebration()).toBe("");
+    clock.advance(1);
+    expect(celebration()).toBe("2048 達成！");
+    clock.advance(1999);
+    expect(celebration()).toBe("2048 達成！");
+    clock.advance(1);
+    expect(celebration()).toBe("");
+  });
+
+  test("表示の間も動かせる", () => {
+    start(BEFORE);
+    pressAndWait("ArrowLeft");
+    pressAndWait("ArrowDown"); // 2048 は、下の 1024 の上まで動く
+    expect(shownBoard()[8]).toBe(2048);
+    expect(celebration()).toBe("2048 達成！");
+  });
+
+  test("もう一度できたら、2 秒を数え直す", () => {
+    start(BEFORE);
+    pressAndWait("ArrowLeft"); // 2 行目は 1024, 1024 になる
+    clock.advance(1500);
+    pressAndWait("ArrowLeft");
+    clock.advance(1999);
+    expect(celebration()).toBe("2048 達成！");
+    clock.advance(1);
+    expect(celebration()).toBe("");
+  });
+
+  test("すでに 2048 があるだけでは表示しない", () => {
+    start(rows([2048, 2, 2, 0]));
+    pressAndWait("ArrowLeft");
+    expect(celebration()).toBe("");
+  });
+
+  test("新しいゲームを始めたら、すぐに消す", () => {
+    start(BEFORE);
+    press("ArrowLeft");
+    button("最初からやり直す").click();
+    button("やり直す").click();
+    expect(celebration()).toBe("");
+    clock.advance(5000);
+    expect(celebration()).toBe("");
+  });
+});

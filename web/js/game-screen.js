@@ -1,6 +1,6 @@
 // 遊ぶ画面。今の状態を持ち、部品をつなぐ。
 import { createBoardView } from "./board-view.js";
-import { createConfirmation, createEnding } from "./dialogs.js";
+import { createCelebration, createConfirmation, createEnding } from "./dialogs.js";
 import { move, newGame } from "./engine.js";
 import { listenForMoves } from "./input.js";
 
@@ -26,6 +26,7 @@ export function mountGame(root, { handle, first, clock, random }) {
   const view = createBoardView(part("tiles"), clock);
   const confirmation = createConfirmation(part, restart);
   const ending = createEnding(part, restart);
+  const celebration = createCelebration(part, clock);
   let { state, over } = first;
 
   /** 結果を今の状態にし、スコアを表示する。 @param {Result} result */
@@ -38,6 +39,7 @@ export function mountGame(root, { handle, first, clock, random }) {
   /** 新しいゲームの盤を表示する。 @param {Result} result */
   function begin(result) {
     accept(result);
+    celebration.hide();
     view.render(result);
     ending.update(result);
   }
@@ -49,6 +51,12 @@ export function mountGame(root, { handle, first, clock, random }) {
     begin(result);
   }
 
+  /** 移動が終わったあとの表示。 @param {Result} result */
+  function settle(result) {
+    if (result.made2048) celebration.show();
+    ending.update(result);
+  }
+
   /** @param {import("./types.js").Direction} direction */
   function play(direction) {
     if (over || confirmation.isOpen()) return;
@@ -56,7 +64,7 @@ export function mountGame(root, { handle, first, clock, random }) {
     if (!result?.changed) return;
     view.finish();
     accept(result);
-    view.move(result, () => ending.update(result));
+    view.move(result, () => settle(result));
   }
 
   part("restart").addEventListener("click", () => {

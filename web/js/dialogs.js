@@ -1,4 +1,6 @@
-// 確認の画面と、終了の案内。
+// 確認の画面、終了の案内、達成の演出。
+
+const CELEBRATION_MS = 2000;
 
 /** @typedef {(name: string) => HTMLElement} FindPart 画面の部品を `data-part` の名前で探す */
 
@@ -32,6 +34,30 @@ export function createEnding(part, onRestart) {
     update({ over, state }) {
       part("ending-score").textContent = String(state.score);
       part("ending").hidden = !over;
+    },
+  };
+}
+
+/**
+ * 2048 の達成を祝う表示。操作は妨げない。
+ * @param {FindPart} part
+ * @param {import("./types.js").Clock} clock
+ */
+export function createCelebration(part, clock) {
+  let timer = 0;
+
+  function hide() {
+    clock.clearTimeout(timer);
+    part("celebration").textContent = "";
+  }
+
+  return {
+    hide,
+    /** 表示する。表示の途中なら、消えるまでの時間を数え直す。 */
+    show() {
+      hide();
+      part("celebration").textContent = "2048 達成！";
+      timer = clock.setTimeout(hide, CELEBRATION_MS);
     },
   };
 }
