@@ -10,6 +10,9 @@ background: |
   - PC とスマートフォンの両方で遊べるようにする。
   - このリポジトリは、GitHub で誰でも見られる設定になっている。
   - GitHub には、公開リポジトリのページを無料で公開できる機能（GitHub Pages）がある。
+
+  まだ決まっていないこと:
+  - Python をブラウザーの中とサーバーのどちらで動かすか。サーバーの場合は、GitHub Pages のほかに公開用のサーバーが要る。
 question: |
   完成したゲームを、誰がどこから遊べるようにしますか。
 why: |
@@ -18,13 +21,13 @@ choices:
 - id: A
   recommended: true
   text: |
-    URL を知っていれば誰でも、どこからでも。公開の設定が必要で、内容は誰でも見られる。
+    URL を知っていれば誰でも、どこからでも。公開の設定が必要。URL が広まると、知らない人も遊べる。
 - id: B
   recommended: false
   text: |
     自分だけ、自宅の Wi-Fi の中で。公開はしない。遊ぶ間は PC でプログラムを動かしておく。
 recommendation: |
-  A。スマートフォンで URL を開くだけで遊べます。Python をブラウザーの中で動かす場合は、GitHub Pages で無料で公開できます。
+  A。スマートフォンで URL を開くだけで遊べます。Python をブラウザーの中で動かすなら、公開に費用はかかりません。
 answer:
   selected: []
   text: ''

@@ -10,7 +10,7 @@ background: |
   - Python で作ることは決まっている。
   - ブラウザーは、そのままでは Python を実行できない。
   - Python の実行環境を読み込めば、ブラウザーの中でも動かせる。読み込む量は約 6 MB。
-  - どの方法でも、画面の表示には HTML、CSS と少量の JavaScript を使う。
+  - どの方法でも、画面の表示には HTML、CSS、JavaScript を使う。
 question: |
   Python をどこで動かしますか。
 why: |
@@ -23,13 +23,13 @@ choices:
 - id: B
   recommended: false
   text: |
-    サーバー。すぐに開ける。動かすたびに通信するため、回線が遅いと反応も遅れる。
+    サーバー。すぐに開ける。タイルを動かすたびに通信するので、反応が遅れやすい。サーバーの管理が必要。
 - id: C
   recommended: false
   text: |
-    ページの配信だけ。すぐに開けて反応も速い。ゲームの計算は JavaScript で作る。
+    サーバーでページを配信するだけ。開くのも反応も速い。計算は JavaScript で作り、Python はほぼ使わない。
 recommendation: |
-  A。ゲームの計算を Python で作れて、動かすたびの通信も要りません。待ち時間が長いのは主に初回で、その間は読み込み中の画面を出します。
+  A。ゲームの計算を Python で作れて、タイルを動かすたびの通信も要りません。待ち時間が長いのは主に初回で、その間は読み込み中の画面を出します。
 answer:
   selected: []
   text: ''

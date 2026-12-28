@@ -24,13 +24,13 @@ choices:
 - id: B
   recommended: false
   text: |
-    振動。手応えが増す。Android の対応ブラウザーだけで働く。
+    振動。手応えが増す。Android の対応ブラウザーでしか使えない。
 - id: C
   recommended: false
   text: |
     結果の共有。友達に見せやすい。終了画面にボタンが増える。
 recommendation: |
-  A。大きな合体ほど気持ちよくなり、名前の印象にも合います。B は使える端末が限られます。C は完成後でも加えられます。
+  A。合体したときの気持ちよさが増します。B は使える端末が限られます。C は完成後でも加えられます。
 answer:
   selected: []
   text: ''
