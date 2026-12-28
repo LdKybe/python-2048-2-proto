@@ -21,7 +21,7 @@
   "ready_for_implementation": false,
   "baseline_start": "dbf14a50c7d4bf1ce2d4b88cfc5c1ab4931b5eb3",
   "change_size": "large",
-  "change_size_reason": "後から変えにくい決定を含む。ベストスコアと設定を端末に保存する形式は、次の版も読む必要があり、公開の仕組みも新しく決めるため",
+  "change_size_reason": "後から変えにくい決定を含む。ベストスコアと設定は、今回の形式で端末に保存したデータを、次の版のゲームでも読み込める必要があり、公開の仕組みも新しく決めるため",
   "lean_target": true,
   "lean_target_reason": "盤面と動かす向きから次の盤面とスコアを決めるルールを、新しく作る。移動と合体でタイルの数字の合計が変わらないことなど、定義の言い換えではない条件を書けるため"
 }

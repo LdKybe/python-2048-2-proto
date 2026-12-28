@@ -45,7 +45,7 @@ _Baseline: dopa2048 new_
 3. While ゲームの準備ができていない間, the dopa2048 shall 読み込み中の画面を表示する (Q-01)
 4. If 読み込みに失敗した, then the dopa2048 shall 失敗したことを伝える案内と「もう一度読み込む」ボタンを表示する (Q-13)
 5. When 「もう一度読み込む」ボタンが押された, the dopa2048 shall 読み込みをやり直す (Q-13)
-6. When 読み込みが完了した, the dopa2048 shall 新しいゲームを始める (Q-08)
+6. When 読み込みが完了した, the dopa2048 shall 新しいゲームを始める (brief, Q-08)
 
 ### Requirement 2: タイルを動かして合体させる
 _Baseline: dopa2048 new_
@@ -54,11 +54,11 @@ _Baseline: dopa2048 new_
 #### Acceptance Criteria
 1. When 新しいゲームが始まった, the dopa2048 shall 4×4 マスの盤に、タイルを 2 枚置く (Q-03)
 2. When PC で矢印キーか WASD キーが押された, the dopa2048 shall そのキーの向きにタイルを動かす (Q-04)
-3. When PC で盤がマウスでドラッグされた, the dopa2048 shall ドラッグの向きにタイルを動かす (Q-04)
-4. When スマートフォンで盤がスワイプされた, the dopa2048 shall スワイプの向きにタイルを動かす (Q-04)
+3. When PC でマウスのドラッグが行われた, the dopa2048 shall ドラッグの向きにタイルを動かす (Q-04)
+4. When スマートフォンでスワイプが行われた, the dopa2048 shall スワイプの向きにタイルを動かす (Q-04)
 5. When タイルを動かす操作が行われた, the dopa2048 shall すべてのタイルを、その向きに、盤の端かほかのタイルに当たるまで動かす (Q-03)
 6. When 動かした向きで、同じ数字のタイルどうしが当たった, the dopa2048 shall 2 枚を、数字が 2 倍の 1 枚のタイルに合体させる (brief, Q-03)
-7. When 1 回の操作で、合体の組み合わせが 2 通り以上ある, the dopa2048 shall 動かす向きの奥にあるタイルから順に合体させる (Q-03)
+7. When 1 回の操作で、合体の組み合わせが 2 通り以上ある, the dopa2048 shall 動かす先の端に近いタイルから順に合体させる (Q-03)
 8. The dopa2048 shall 合体してできたタイルを、同じ操作の中でもう一度合体させない (Q-03)
 9. When 操作によって 1 枚以上のタイルが動いたか合体した, the dopa2048 shall 空いているマスから均等な確率で選んだ 1 マスに、タイルを 1 枚増やす (Q-03)
 10. The dopa2048 shall 新しく置くタイルの数字を、90% の確率で 2、10% の確率で 4 にする (Q-03)
