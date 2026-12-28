@@ -44,7 +44,7 @@
   - _Interfaces: dopa2048_rules.handle, startApp, mountGame, effectFor_
   - _Requirements: 1.3, 1.6, 2.1, 3.1, 5.4_
 
-- [ ] 2.2 組み立ての入口を作る
+- [x] 2.2 組み立ての入口を作る
   - `SKELETON build` と出力して 3 を返すだけにする。ファイルは書かない。テストも書かない。
   - 完了の状態: `uv run python scripts/build_site.py` が `SKELETON build` と出力し、終了コードが 3 になる。
   - _Boundary: build_site.py_
