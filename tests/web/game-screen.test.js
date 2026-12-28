@@ -1,7 +1,7 @@
 // 遊ぶ画面 (mountGame) のテスト。本物の MicroPython とルールを使う。
 import { beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 import { mountGame } from "../../web/js/game-screen.js";
-import { installBrowser } from "./browser.js";
+import { installBrowser, pressEscape } from "./browser.js";
 import { createClock, createRandom, createStorage, loadRules, openPage } from "./helpers.js";
 
 /** @typedef {import("../../web/js/types.js").GameProps} GameProps */
@@ -86,6 +86,25 @@ function press(code, options = {}) {
   document.body.dispatchEvent(event);
   return event;
 }
+
+/** 見えているボタン。なければ失敗する。 @param {string} name */
+function button(name) {
+  const found = [...document.querySelectorAll("button")].filter(
+    (one) => one.textContent?.trim().startsWith(name) && !one.closest("[hidden], dialog:not([open])"),
+  );
+  expect(found).toHaveLength(1);
+  return /** @type {HTMLButtonElement} */ (found[0]);
+}
+
+/** 見えている案内の文字。見えていなければ null。 @param {string} selector */
+function shownText(selector) {
+  const found = document.querySelector(selector);
+  if (!found || found.closest("[hidden], dialog:not([open])")) return null;
+  return found.textContent?.replace(/\s+/g, " ").trim();
+}
+
+const confirmation = () => shownText("dialog");
+const ending = () => shownText('.board [role="alert"]');
 
 /** キーを押し、移動が終わるまで時間を進める。 @param {string} code */
 function pressAndWait(code) {
@@ -363,5 +382,115 @@ describe("W-5 ドラッグとスワイプで動かす", () => {
     point("pointerdown", 100, 100, { on: /** @type {Element} */ (button.firstElementChild) });
     point("pointermove", 200, 100);
     expect(moves()).toBe(0);
+  });
+});
+
+/** 左に動かすと、右下に 2 が出て終わる盤 */
+const LAST_MOVE = rows([2, 4, 2, 4], [4, 2, 4, 2], [2, 4, 2, 4], [0, 8, 16, 32]);
+const NEW_GAME = [2, 2, ...Array(14).fill(0)];
+
+describe("W-9 終了を案内する", () => {
+  test("動かせなくなると、移動が終わったあとに案内が出る", () => {
+    start(LAST_MOVE, { score: 36, best: 40 });
+    expect(ending()).toBeNull();
+    press("ArrowLeft");
+    expect(ending()).toBeNull();
+    clock.advance(120);
+    expect(ending()).toBe("ゲーム終了 スコア 36 もう一度遊ぶ");
+  });
+
+  test("終わったあとは、移動の途中でも、動かす操作を無視する", () => {
+    let count = 0;
+    start(LAST_MOVE, {
+      handle: (request) => {
+        count += 1;
+        return handle(request);
+      },
+    });
+    press("ArrowLeft");
+    press("ArrowUp");
+    clock.advance(120);
+    const board = shownBoard();
+    pressAndWait("ArrowRight");
+    expect(count).toBe(1);
+    expect(shownBoard()).toEqual(board);
+    expect(ending()).not.toBeNull();
+  });
+
+  test.each(["もう一度遊ぶ", "最初からやり直す"])("「%s」で、確認なしに新しいゲームになる", (name) => {
+    start(LAST_MOVE, { score: 36, best: 40 });
+    pressAndWait("ArrowLeft");
+    button(name).click();
+    expect(confirmation()).toBeNull();
+    expect(ending()).toBeNull();
+    expect(shownBoard()).toEqual(NEW_GAME);
+    expect([shownNumber("スコア"), shownNumber("ベストスコア")]).toEqual([0, 40]);
+    // 新しいゲームでは、また動かせる
+    pressAndWait("ArrowRight");
+    expect(shownBoard()).toEqual(rows([2, 0, 0, 4]));
+  });
+
+  test("最後の移動の途中でやり直しても、終了の案内は残らない", () => {
+    start(LAST_MOVE);
+    press("ArrowLeft");
+    button("最初からやり直す").click();
+    clock.advance(1000);
+    expect(ending()).toBeNull();
+    expect(shownBoard()).toEqual(NEW_GAME);
+  });
+});
+
+describe("W-10 途中でやり直す", () => {
+  const BOARD = rows([2, 2, 0, 0], [0, 0, 0, 16]);
+
+  test("確認の画面が出る", () => {
+    start(BOARD, { score: 8, best: 20 });
+    expect(confirmation()).toBeNull();
+    button("最初からやり直す").click();
+    expect(confirmation()).toBe("最初からやり直しますか？ 今の盤とスコアは消えます。 やり直す 続ける");
+    expect(shownBoard()).toEqual(BOARD);
+  });
+
+  test("開いている間は、タイルを動かせない", () => {
+    start(BOARD, { score: 8, best: 20 });
+    button("最初からやり直す").click();
+    pressAndWait("ArrowLeft");
+    expect(shownBoard()).toEqual(BOARD);
+    expect(shownNumber("スコア")).toBe(8);
+  });
+
+  test.each([
+    ["「続ける」", () => button("続ける").click()],
+    ["Esc", () => pressEscape(/** @type {HTMLDialogElement} */ (document.querySelector("dialog")))],
+  ])("%s で元に戻り、続きを遊べる", (_, back) => {
+    start(BOARD, { score: 8, best: 20 });
+    button("最初からやり直す").click();
+    back();
+    expect(confirmation()).toBeNull();
+    expect(shownBoard()).toEqual(BOARD);
+    expect([shownNumber("スコア"), shownNumber("ベストスコア")]).toEqual([8, 20]);
+    pressAndWait("ArrowLeft");
+    expect(shownNumber("スコア")).toBe(12);
+  });
+
+  test("「やり直す」で、ベストスコアを引き継いで新しいゲームになる", () => {
+    start(BOARD, { score: 20, best: 20 });
+    pressAndWait("ArrowLeft");
+    button("最初からやり直す").click();
+    button("やり直す").click();
+    expect(confirmation()).toBeNull();
+    expect(shownBoard()).toEqual(NEW_GAME);
+    expect([shownNumber("スコア"), shownNumber("ベストスコア")]).toEqual([0, 24]);
+    expect(ending()).toBeNull();
+  });
+
+  test("新しいゲームを始められなければ、盤を変えず、記録だけを残す", () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    start(BOARD, { handle: () => "{" });
+    button("最初からやり直す").click();
+    button("やり直す").click();
+    expect(shownBoard()).toEqual(BOARD);
+    expect(log).toHaveBeenCalledOnce();
+    log.mockRestore();
   });
 });

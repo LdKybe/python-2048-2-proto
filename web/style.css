@@ -36,3 +36,18 @@ body {
   transform: translate(calc(var(--column) * 100%), calc(var(--row) * 100%));
   transition: transform 120ms ease-out;
 }
+
+/* 終了の案内 */
+
+[hidden] {
+  display: none !important;
+}
+
+.ending {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  background: rgb(11 11 26 / 85%);
+}
