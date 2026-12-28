@@ -1,12 +1,12 @@
 {
   "feature_name": "dopa2048",
   "created_at": "2026-12-28T09:16:23Z",
-  "updated_at": "2026-12-28T09:16:23Z",
+  "updated_at": "2026-12-28T09:19:22Z",
   "language": "ja",
-  "phase": "requirements-drafted",
+  "phase": "requirements-generated",
   "approvals": {
     "requirements": {
-      "generated": false,
+      "generated": true,
       "approved": false
     },
     "design": {
