@@ -278,13 +278,12 @@
 8.2 で気づかれなかった変更と、測っていないもの。
 
 - **`rules/dopa2048_rules.py`** (338 件のうち 10 件): 9 件は型の注釈で、実行に使われない。1 件は `_groups` の `groups[-1][0]` を `[-1]` に変えるもので、同じ組の数字はどれも等しい。
-- **`scripts/build_site.py`** (104 件のうち 6 件): 4 件は型の注釈。2 件は `--root` の既定値で、`npm run test:browser` が、既定値のまま組み立てて確かめる。
-- **`web/js`** (413 件のうち、動作が変わらないもの):
+- **`scripts/build_site.py`** (104 件のうち 4 件): 型の注釈で、実行に使われない。
+- **`web/js`** (413 件のうち 8 件。ほかに、起動しない変更が 4 件):
   - `effects.js` の `shake >= 0` は、0 のときも揺れの幅が 0 になる。
   - `input.js` の `x <= 0` と `y <= 0` は、24 px 以上動いたあとなので、比べる値が 0 にならない。
-  - `sound.js` の `capture` は、今の登録の順番では、なくても音の準備が先に終わる。`if (!context)` は、なくても次の `catch` が受け止める。
-  - `storage.js` の `"{}"` は、空文字でも `catch` で同じ結果になる。`typeof` は `isSafeInteger` と重なり、型の検査のために書いている。`value >= 0` は、0 でも負でも、ルールが返すベストスコアは 0 になる。
-- **`web/js`** (テストしないと決めたもの): `console.error` の説明の文と、音の波の形 (`triangle`)。
+  - `sound.js` の `capture` (2 件) は、今の登録の順番では、なくても音の準備が先に終わる。`if (!context)` は、なくても次の `catch` が受け止める。
+  - `storage.js` の `"{}"` は、空文字でも `catch` で同じ結果になる。`typeof` は `isSafeInteger` と重なり、型の検査のために書いている。
 - **測っていないもの**: `main.js`、`index.html` のスクリプト、`runtime.js` の `fetchParts` (13 件)。どれも本物の通信が要るので、`npm run test:browser` の B-1 から B-4 が通して動かす。
 
 ## Release
