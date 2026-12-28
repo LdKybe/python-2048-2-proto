@@ -1,7 +1,7 @@
 id: 'Q-10'
 interview: 'dopa2048'
 title: 'ベストスコアの保存場所'
-status: open
+status: settled
 select: single
 background: |
   決めたいこと: ベストスコアを、どこに保存するか。
@@ -26,9 +26,9 @@ choices:
 recommendation: |
   A。ログインせずにすぐ遊べて、費用もかかりません。
 answer:
-  selected: []
+  selected: [A]
   text: ''
-conclusion: ''
+conclusion: 'ベストスコアは、遊んだ端末のブラウザーに保存する。'
 affects: ''
 changed_by: ''
 history: []

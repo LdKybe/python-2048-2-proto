@@ -1,7 +1,7 @@
 id: 'Q-07'
 interview: 'dopa2048'
 title: '合体したときの演出'
-status: open
+status: settled
 select: single
 background: |
   決めたいこと: タイルが合体したときの演出を、どのくらい派手にするか。
@@ -29,9 +29,9 @@ choices:
 recommendation: |
   B。大きな数字を作る楽しみが増し、普段の操作は邪魔しません。端末で「動きを減らす」設定にしている人には、揺れを出しません。
 answer:
-  selected: []
+  selected: [B]
   text: ''
-conclusion: ''
+conclusion: '合体したときの演出は、数字が大きいほど派手にする。'
 affects: ''
 changed_by: ''
 history: []

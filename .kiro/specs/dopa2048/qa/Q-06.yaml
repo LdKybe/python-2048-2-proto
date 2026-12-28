@@ -1,7 +1,7 @@
 id: 'Q-06'
 interview: 'dopa2048'
 title: '見た目の雰囲気'
-status: open
+status: settled
 select: single
 background: |
   決めたいこと: 独自のデザインを、どのような雰囲気にするか。
@@ -30,9 +30,9 @@ choices:
 recommendation: |
   A。名前の「dopa」は、快感や意欲に関わる脳内の物質「ドーパミン」から取ったものと受け取りました。その印象に最も合います。
 answer:
-  selected: []
+  selected: [A]
   text: ''
-conclusion: ''
+conclusion: '見た目は、暗い背景に、光るネオン色のタイルにする。'
 affects: ''
 changed_by: ''
 history: []

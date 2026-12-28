@@ -1,7 +1,7 @@
 id: 'Q-09'
 interview: 'dopa2048'
 title: '音、振動、結果の共有'
-status: open
+status: settled
 select: multiple
 background: |
   決めたいこと: 依頼にはなかった、音、振動、結果を共有する機能を加えるか。
@@ -32,9 +32,9 @@ choices:
 recommendation: |
   A。合体したときの気持ちよさが増します。B は使える端末が限られます。C は完成後でも加えられます。
 answer:
-  selected: []
+  selected: [A]
   text: ''
-conclusion: ''
+conclusion: 'オンとオフを切り替えられる効果音を付け、振動と結果の共有は付けない。'
 affects: ''
 changed_by: ''
 history: []

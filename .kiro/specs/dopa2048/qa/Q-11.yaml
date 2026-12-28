@@ -1,7 +1,7 @@
 id: 'Q-11'
 interview: 'dopa2048'
 title: '画面の言語'
-status: open
+status: settled
 select: single
 background: |
   決めたいこと: ボタンや案内の文字を、どの言語で表示するか。
@@ -30,9 +30,9 @@ choices:
 recommendation: |
   A。まず日本語で完成させます。文字が少ないので、あとから英語を加える作業は大きくありません。
 answer:
-  selected: []
+  selected: [A]
   text: ''
-conclusion: ''
+conclusion: '画面の言語は、日本語だけにする。'
 affects: ''
 changed_by: ''
 history: []

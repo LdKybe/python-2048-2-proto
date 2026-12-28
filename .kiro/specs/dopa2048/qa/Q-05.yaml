@@ -1,7 +1,7 @@
 id: 'Q-05'
 interview: 'dopa2048'
 title: '2048 を作ったあと'
-status: open
+status: settled
 select: single
 background: |
   決めたいこと: 2048 のタイルを作ったあと、ゲームをどうするか。
@@ -29,9 +29,9 @@ choices:
 recommendation: |
   A。達成感を味わえて、もっと高いスコアも狙えます。
 answer:
-  selected: []
+  selected: [B]
   text: ''
-conclusion: ''
+conclusion: '2048 を作ったあとは、短い演出だけを出し、止めずに続ける。'
 affects: ''
 changed_by: ''
 history: []

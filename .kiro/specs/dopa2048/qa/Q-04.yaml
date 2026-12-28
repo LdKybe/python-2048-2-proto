@@ -1,7 +1,7 @@
 id: 'Q-04'
 interview: 'dopa2048'
 title: 'タイルを動かす操作'
-status: open
+status: settled
 select: single
 background: |
   決めたいこと: タイルを動かすために、どの操作を使えるようにするか。
@@ -26,9 +26,9 @@ choices:
 recommendation: |
   B。左手だけでもマウスだけでも遊べます。増える作業はわずかです。
 answer:
-  selected: []
+  selected: [B]
   text: ''
-conclusion: ''
+conclusion: 'タイルは、PC では矢印キー、WASD キー、マウスのドラッグで、スマートフォンではスワイプで動かす。'
 affects: ''
 changed_by: ''
 history: []

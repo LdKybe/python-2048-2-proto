@@ -1,7 +1,7 @@
 id: 'Q-03'
 interview: 'dopa2048'
 title: 'ゲームの基本ルール'
-status: open
+status: settled
 select: single
 background: |
   決めたいこと: ゲームの基本ルールを、元の 2048 と同じにするか。
@@ -32,9 +32,9 @@ choices:
 recommendation: |
   A。まず元のルールで完成させ、独自性は見た目と演出で出すことを勧めます。
 answer:
-  selected: []
+  selected: [A]
   text: ''
-conclusion: ''
+conclusion: 'ゲームの基本ルールは、元の 2048 と同じにする。'
 affects: ''
 changed_by: ''
 history: []

@@ -1,7 +1,7 @@
 id: 'Q-02'
 interview: 'dopa2048'
 title: '誰がどこから遊べるようにするか'
-status: open
+status: settled
 select: single
 background: |
   決めたいこと: 完成したゲームを、誰がどこから遊べるようにするか。
@@ -29,9 +29,9 @@ choices:
 recommendation: |
   A。スマートフォンで URL を開くだけで遊べます。Python をブラウザーの中で動かすなら、公開に費用はかかりません。
 answer:
-  selected: []
+  selected: [A]
   text: ''
-conclusion: ''
+conclusion: 'URL を知っていれば誰でも、どこからでも遊べるように公開する。'
 affects: ''
 changed_by: ''
 history: []

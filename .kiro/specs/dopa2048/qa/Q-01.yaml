@@ -1,7 +1,7 @@
 id: 'Q-01'
 interview: 'dopa2048'
 title: 'Python をどこで動かすか'
-status: open
+status: settled
 select: single
 background: |
   決めたいこと: ゲームの計算をする Python を、どこで動かすか。
@@ -31,9 +31,9 @@ choices:
 recommendation: |
   A。ゲームの計算を Python で作れて、タイルを動かすたびの通信も要りません。待ち時間が長いのは主に初回で、その間は読み込み中の画面を出します。
 answer:
-  selected: []
+  selected: [A]
   text: ''
-conclusion: ''
+conclusion: 'ゲームの計算をする Python は、ブラウザーの中で動かす。'
 affects: ''
 changed_by: ''
 history: []
