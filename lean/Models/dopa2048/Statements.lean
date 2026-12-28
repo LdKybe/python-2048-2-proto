@@ -44,7 +44,7 @@ def slide_merges_once_from_edge : Prop :=
     tiles (slide l).toList = groups.map List.sum
 
 -- 1 回の操作で入るスコアは、盤の変化と正確に一致する。取りこぼしも、二重の加算もない。
--- 読み方: 2 のタイルだけを合体させて作ったときのスコアを、全タイルについて合計する。動かす前の合計に、合体してできた数字を足すと、動かしたあとの合計になる。
+-- 読み方: 各タイルについて、2 のタイルだけを合体させて作ったときのスコアを求め、盤全体で合計する。動かす前のこのスコアの合計に、合体してできた数字の合計を足すと、動かしたあとのスコアの合計になる。
 def score_matches_board : Prop :=
   ∀ dir b, (∀ v ∈ tiles b.cells, IsTile v) →
     ((tiles (shift dir b).cells).map worth).sum =
