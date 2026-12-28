@@ -1,7 +1,7 @@
 {
   "feature_name": "dopa2048",
   "created_at": "2026-12-28T09:16:23Z",
-  "updated_at": "2026-12-28T11:09:38Z",
+  "updated_at": "2026-12-28T11:11:37Z",
   "language": "ja",
   "phase": "implementation-complete",
   "approvals": {
@@ -26,5 +26,9 @@
   "lean_target_reason": "盤面と動かす向きから次の盤面とスコアを決めるルールを、新しく作る。移動と合体でタイルの数字の合計が変わらないことなど、定義の言い換えではない条件を書けるため",
   "lean_models": [
     "dopa2048"
-  ]
+  ],
+  "baseline_reflected": {
+    "dopa2048": 1
+  },
+  "archived_at": "2026-12-28T11:11:37Z"
 }
