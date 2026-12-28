@@ -61,28 +61,45 @@ def _new_game(request: object) -> dict:
 def _move(request: object) -> dict:
     state = _checked_state(_field(request, "state"))
     lines = _checked_lines(_field(request, "dir"))
-    _checked_draw(_field(request, "draw"))
-    moved = [0] * CELLS
-    merged = []
-    for line in lines:
-        for i, group in enumerate(_groups(state["board"], line)):
-            to = line[i]
-            moved[to] = sum(state["board"][cell] for cell in group)
-            if len(group) == 2:
-                merged.append(moved[to])
+    draw = _checked_draw(_field(request, "draw"))
+    moved, motions, merges = _slide(state["board"], lines)
     changed = moved != state["board"]
+    spawned = []
     if changed:
-        score = state["score"] + sum(merged)
-        state = {"board": moved, "score": score, "best": max(state["best"], score)}
+        board, tile = _spawn(moved, draw)
+        spawned.append(tile)
+        score = state["score"] + sum(merge["value"] for merge in merges)
+        state = {"board": board, "score": score, "best": max(state["best"], score)}
     return {
         "state": state,
-        "over": False,
+        "over": _is_over(state["board"]),
         "changed": changed,
-        "made2048": 2048 in merged,
-        "motions": [],
-        "merges": [],
-        "spawned": [],
+        "made2048": any(merge["value"] == 2048 for merge in merges),
+        "motions": motions if changed else [],
+        "merges": merges,
+        "spawned": spawned,
     }
+
+
+def _slide(board: list[int], lines: list[list[int]]) -> tuple[list[int], list[dict], list[dict]]:
+    """動かして合体させた盤、各タイルの行き先、合体してできたタイル。"""
+    moved = [0] * CELLS
+    motions = []
+    merges = []
+    for line in lines:
+        for i, group in enumerate(_groups(board, line)):
+            to = line[i]
+            merged = len(group) == 2
+            moved[to] = sum(board[cell] for cell in group)
+            motions += [{"from": cell, "to": to, "merged": merged} for cell in group]
+            if merged:
+                merges.append({"cell": to, "value": moved[to]})
+    return moved, motions, merges
+
+
+def _is_over(board: list[int]) -> bool:
+    """どの列も、空いているマスがなく、合体する組もない。"""
+    return all(len(_groups(board, line)) == 4 for line in LINES["left"] + LINES["up"])
 
 
 def _groups(board: list[int], line: list[int]) -> list[list[int]]:

@@ -1,6 +1,7 @@
 """ルールの入口 `handle` のテスト。"""
 
 import json
+import random
 
 import pytest
 from dopa2048_rules import handle
@@ -112,6 +113,37 @@ def test_new_tile_is_four_only_for_value_zero():
     assert values == [[4, 4]] + [[2, 2]] * 9
 
 
+def board_leaving(empty: int) -> list[int]:
+    """左に動かすとタイルが 1 マスずつ詰まり、合体せずに、`empty` マスが空く盤。"""
+    count = 16 - empty
+    lengths = [4] * (count // 4) + ([count % 4] if count % 4 else [])
+    if lengths[-1] == 4:
+        lengths[-1:] = [3, 1]
+    values = [2, 4, 8, 16]
+    return rows(*[
+        values if length == 4 else [0, *values[:length], *[0] * (3 - length)] for length in lengths
+    ])
+
+
+@pytest.mark.parametrize("empty", range(1, 16))
+def test_move_can_put_the_new_tile_in_every_empty_cell(empty):
+    chosen = []
+    for cell in range(empty):
+        result = ask({**move(board_leaving(empty)), "draw": draw(cell)})
+        [tile] = result["spawned"] or [None]
+        assert tile is not None
+        assert result["state"]["board"][tile["cell"]] == tile["value"] == 2
+        assert sum(value > 0 for value in result["state"]["board"]) == 17 - empty
+        chosen.append(tile["cell"])
+    assert chosen == sorted(set(chosen))
+
+
+def test_move_puts_a_four_only_for_value_zero():
+    board = rows([0, 2, 0, 0])
+    spawned = [ask({**move(board), "draw": draw(0, v)})["spawned"] for v in range(10)]
+    assert spawned == [[{"cell": 1, "value": 4}]] + [[{"cell": 1, "value": 2}]] * 9
+
+
 # P-4
 
 
@@ -157,6 +189,104 @@ def test_2048_is_noticed_only_when_it_is_made():
     assert ask(move(rows([2, 2, 0, 0], [1024, 1024, 2048, 2048])))["made2048"] is True
     assert ask(move(rows([0, 2048, 2, 2])))["made2048"] is False
     assert ask(move(rows([2048, 2048, 0, 0])))["made2048"] is False
+
+
+# P-7
+
+STUCK = rows([2, 4, 2, 4], [4, 2, 4, 2], [2, 4, 2, 4], [4, 2, 4, 2])
+
+
+@pytest.mark.parametrize("direction", ["left", "right", "up", "down"])
+def test_stuck_board_is_over_and_never_changes(direction):
+    result = ask(move(STUCK, direction, score=8, best=9))
+    assert result["over"] is True
+    assert result["changed"] is False
+    assert result["state"] == {"board": STUCK, "score": 8, "best": 9}
+
+
+@pytest.mark.parametrize(
+    ("cells", "still"),
+    [([0, 1], "up"), ([14, 15], "up"), ([5, 6], "up"), ([0, 4], "left"), ([11, 15], "left")],
+)
+def test_one_pair_keeps_the_game_going(cells, still):
+    board = list(STUCK)
+    for cell in cells:
+        board[cell] = 64
+    result = ask(move(board, still))
+    assert result["changed"] is False
+    assert result["over"] is False
+
+
+def test_new_tile_in_the_last_cell_decides_the_end():
+    # 左に動かすと、右下の 1 マスだけが空く。その上のタイルは 4
+    board = [*STUCK[:12], 0, 8, 16, 32]
+    assert ask({**move(board), "draw": draw(0, 1)})["over"] is True
+    assert ask({**move(board), "draw": draw(0, 0)})["over"] is False
+
+
+def test_board_with_an_empty_cell_is_not_over():
+    assert ask(move(rows([2, 4, 8, 16])))["over"] is False
+
+
+# P-8
+
+
+def random_board(rng: random.Random) -> list[int]:
+    filled = rng.randint(1, 16)
+    cells = [2 ** rng.randint(1, 4) for _ in range(filled)] + [0] * (16 - filled)
+    rng.shuffle(cells)
+    return cells
+
+
+def follow(before: list[int], result: dict) -> list[int]:
+    """`motions` のとおりにタイルを動かし、`merges` と `spawned` を加えた盤。"""
+    after = [0] * 16
+    arrived: dict[int, list[int]] = {}
+    for motion in result["motions"]:
+        arrived.setdefault(motion["to"], []).append(before[motion["from"]])
+        after[motion["to"]] = before[motion["from"]]
+    merged = {m["to"] for m in result["motions"] if m["merged"]}
+    assert merged == {tile["cell"] for tile in result["merges"]}
+    for cell, values in arrived.items():
+        assert len(values) == (2 if cell in merged else 1)
+    for tile in result["merges"]:
+        assert arrived[tile["cell"]] == [tile["value"] // 2] * 2
+        after[tile["cell"]] = tile["value"]
+    for tile in result["spawned"]:
+        assert after[tile["cell"]] == 0
+        after[tile["cell"]] = tile["value"]
+    return after
+
+
+def test_motions_lead_to_the_new_board():
+    rng = random.Random(8)
+    changed = 0
+    for _ in range(1000):
+        before = random_board(rng)
+        direction = rng.choice(["left", "right", "up", "down"])
+        result = ask({**move(before, direction), "draw": draw(rng.randrange(720720))})
+        if not result["changed"]:
+            continue
+        changed += 1
+        moved_from = [motion["from"] for motion in result["motions"]]
+        assert sorted(moved_from) == [cell for cell in range(16) if before[cell]]
+        assert follow(before, result) == result["state"]["board"]
+    assert changed > 500
+
+
+def test_motions_and_merges_are_listed_from_the_edge():
+    board = rows([2, 2, 4, 4], [0, 0, 0, 0], [0, 8, 0, 8])
+    result = ask(move(board, "right"))
+    assert result["merges"] == [
+        {"cell": 3, "value": 8},
+        {"cell": 2, "value": 4},
+        {"cell": 11, "value": 16},
+    ]
+    still = ask(move(rows([2, 0, 0, 4])))["motions"]
+    assert still == [
+        {"from": 0, "to": 0, "merged": False},
+        {"from": 3, "to": 1, "merged": False},
+    ]
 
 
 # P-9
