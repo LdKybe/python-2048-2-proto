@@ -1,16 +1,32 @@
 // jsdom にないブラウザーの機能の代わり。すべての画面のテストで、ここにあるものだけを使う。
 
-/** @typedef {{ frequency: number, seconds: number }} Tone 鳴らした音の高さと長さ */
+/** @typedef {{ from: number, to: number, seconds: number }} Fade 音の大きさの、始まりと終わりと、変わる時間 */
+
+/** @typedef {{ frequency: number, seconds: number, fade: Fade }} Tone 出口までつながって、鳴った音 */
 
 /** @typedef {{ state: string, resumed: number }} Context 作られた `AudioContext` の状態と、再開した回数 */
 
+/** 音の部品。`next` は、つないだ先の部品。 @param {object} parts @returns {any} */
+function createNode(parts) {
+  return {
+    ...parts,
+    next: null,
+    /** @param {unknown} next */
+    connect(next) {
+      this.next = next;
+      return next;
+    },
+  };
+}
+
 /** @param {Tone[]} tones @param {Context[]} contexts @param {boolean} refused */
 function audioContextClass(tones, contexts, refused) {
+  const destination = createNode({});
   return class {
     state = "suspended";
     resumed = 0;
     currentTime = 5;
-    destination = {};
+    destination = destination;
 
     constructor() {
       contexts.push(this);
@@ -23,24 +39,37 @@ function audioContextClass(tones, contexts, refused) {
     }
 
     createGain() {
-      const gain = { value: 1, setValueAtTime() {}, exponentialRampToValueAtTime() {} };
-      return { gain, connect: (/** @type {unknown} */ next) => next };
+      const fade = { from: 1, to: 1, seconds: 0 };
+      let setAt = 0;
+      const gain = {
+        setValueAtTime(/** @type {number} */ value, /** @type {number} */ at) {
+          fade.from = value;
+          setAt = at;
+        },
+        exponentialRampToValueAtTime(/** @type {number} */ value, /** @type {number} */ at) {
+          fade.to = value;
+          fade.seconds = at - setAt;
+        },
+      };
+      return createNode({ gain, fade });
     }
 
     createOscillator() {
       const frequency = { value: 0 };
       let startedAt = 0;
-      return {
+      const oscillator = createNode({
         type: "sine",
         frequency,
-        connect: (/** @type {unknown} */ next) => next,
         start(at = 0) {
           startedAt = at;
         },
         stop(at = 0) {
-          tones.push({ frequency: frequency.value, seconds: at - startedAt });
+          const gain = oscillator.next;
+          if (gain?.next !== destination) return;
+          tones.push({ frequency: frequency.value, seconds: at - startedAt, fade: gain.fade });
         },
-      };
+      });
+      return oscillator;
     }
   };
 }

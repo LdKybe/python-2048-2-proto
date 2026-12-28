@@ -390,6 +390,16 @@ describe("W-5 ドラッグとスワイプで動かす", () => {
     expect(moves()).toBe(0);
   });
 
+  test("離したことが届かないまま押し直したら、押し直した場所から数える", () => {
+    const moves = countMoves();
+    point("pointerdown", 100, 100);
+    point("pointerdown", 300, 100);
+    point("pointermove", 310, 100);
+    expect(moves()).toBe(0);
+    point("pointermove", 324, 100);
+    expect(moves()).toBe(1);
+  });
+
   test("2 本目の指は無視し、1 本目の指はそのまま使える", () => {
     const moves = countMoves();
     const second = { pointerId: 2, pointerType: "touch" };
@@ -655,6 +665,7 @@ describe("W-12 合体の演出", () => {
   test("合体が 2 組以上なら、最も大きい数字の揺れを 1 度だけ使う", () => {
     start(rows([256, 256, 1024, 1024], [2, 2, 0, 0]));
     pressAndWait("ArrowLeft");
+    expect(shownBursts().map(([cell]) => cell)).toEqual([0, 1, 4]);
     expect(shownShake()).toBe("6px");
     clock.advance(220);
     expect(shownShake()).toBeNull();
@@ -669,6 +680,17 @@ describe("W-12 合体の演出", () => {
     clock.advance(60);
     expect(shownShake()).toBe("4px");
     clock.advance(140);
+    expect(shownShake()).toBeNull();
+  });
+
+  test("揺れの途中で小さい数字が合体しても、揺れは止まらない", () => {
+    start(rows([1024, 1024, 0, 0], [2, 4, 0, 0], [2, 8, 0, 0]));
+    pressAndWait("ArrowLeft"); // 2048。220 ミリ秒揺れる
+    pressAndWait("ArrowUp"); // 2 が 2 枚で 4
+    expect(shownBursts().map(([cell]) => cell)).toContain(4);
+    clock.advance(99);
+    expect(shownShake()).toBe("6px");
+    clock.advance(1);
     expect(shownShake()).toBeNull();
   });
 
@@ -695,6 +717,12 @@ describe("W-13 効果音", () => {
     expect(browser.tones).toHaveLength(1);
     expect(browser.tones[0]?.frequency).toBeCloseTo(440);
     expect(browser.tones[0]?.seconds).toBeCloseTo(0.12);
+    // 音割れしない大きさで始まり、鳴り終わるときに、ほぼ聞こえない大きさになる
+    const { from = 0, to = 1, seconds } = browser.tones[0]?.fade ?? {};
+    expect(from).toBeGreaterThan(0.05);
+    expect(from).toBeLessThan(1);
+    expect(to).toBeLessThan(0.01);
+    expect(seconds).toBeCloseTo(0.12);
   });
 
   test("数字が大きいほど高い音になる", () => {
