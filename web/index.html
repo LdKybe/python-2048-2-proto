@@ -11,6 +11,12 @@
     <script type="module" src="{{APP}}/main.js"></script>
   </head>
   <body>
+    <div class="notice loading" role="status">読み込み中…</div>
+    <div class="notice failed" role="alert">
+      <p>読み込みに失敗しました</p>
+      <p>通信の状態を確かめて、もう一度お試しください。</p>
+      <button type="button" class="primary" id="reload">もう一度読み込む</button>
+    </div>
     <main id="game">
       <header>
         <h1>dopa<span>2048</span></h1>
@@ -56,5 +62,9 @@
         </div>
       </dialog>
     </main>
+    <script>
+      // JavaScript のファイルが届かなくても使えるように、ここに直接書く
+      document.getElementById("reload").addEventListener("click", () => location.reload());
+    </script>
   </body>
 </html>

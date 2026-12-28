@@ -170,3 +170,26 @@ test.describe("B-1 開いて遊ぶ", { tag: "@boundary" }, () => {
     });
   }
 });
+
+test.describe("B-2 MicroPython を取得できない", { tag: "@boundary" }, () => {
+  for (const [name, file, fail] of /** @type {const} */ ([
+    ["通信が切れた", "**/micropython.wasm", { abort: true }],
+    ["応答の状態が成功でない", "**/dopa2048_rules.py", { abort: false }],
+  ])) {
+    test(`${name}ときに案内が出て、ボタンを押すと遊べる`, async ({ page }) => {
+      await page.route(file, async (route) => {
+        if (fail.abort) return route.abort();
+        // 中身は正しいままで、状態だけを変える
+        return route.fulfill({ response: await route.fetch(), status: 500 });
+      });
+      await page.goto("./");
+      await expect(page.getByRole("alert")).toContainText("読み込みに失敗しました");
+      await expect(page.getByRole("heading", { name: "dopa2048" })).toBeHidden();
+
+      await page.unroute(file);
+      await page.getByRole("button", { name: "もう一度読み込む" }).click();
+      await expect(page.locator(".tile")).toHaveCount(2);
+      await expect(page.getByRole("alert")).toBeHidden();
+    });
+  }
+});

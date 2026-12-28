@@ -1,7 +1,7 @@
 // MicroPython とルールを取得し、ルールの入口につなぐ。
 
 /**
- * 実行環境とルールのプログラムを取得する。
+ * 実行環境とルールのプログラムを取得する。取得できなければ reject する。
  * @param {URL} base 配信物のフォルダー
  * @returns {Promise<import("./types.js").Parts>}
  */
@@ -11,6 +11,7 @@ export async function fetchParts(base) {
     import(/* @vite-ignore */ at("runtime/micropython.mjs")),
     fetch(at("rules/dopa2048_rules.py")),
   ]);
+  if (!response.ok) throw new Error(`${response.url}: ${response.status}`);
   const [interpreter, source] = await Promise.all([
     loadMicroPython({ url: at("runtime/micropython.wasm") }),
     response.text(),

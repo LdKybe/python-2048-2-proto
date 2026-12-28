@@ -61,6 +61,35 @@ button:focus-visible {
   box-shadow: 0 0 18px rgb(255 122 211 / 45%);
 }
 
+/* 今の段階に合う画面だけを見せる */
+
+[data-phase="loading"] :is(.failed, #game),
+[data-phase="failed"] :is(.loading, #game),
+[data-phase="playing"] .notice {
+  display: none;
+}
+
+.notice {
+  box-sizing: border-box;
+  min-height: 100dvh;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  padding: 24px;
+  text-align: center;
+}
+
+.notice p {
+  text-wrap: balance;
+  margin: 0;
+}
+
+.failed p:first-child {
+  font-size: 1.375rem;
+  font-weight: 800;
+}
+
 /* 遊ぶ画面 */
 
 #game {
