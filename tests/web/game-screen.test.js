@@ -93,7 +93,8 @@ function pressAndWait(code) {
   clock.advance(120);
 }
 
-const MIDDLE = rows([], [0, 0, 0, 0], [0, 4, 0, 0]);
+/** 上から 3 行目、左から 2 列目に 4 がある盤 */
+const MIDDLE = rows([0, 0, 0, 0], [0, 0, 0, 0], [0, 4, 0, 0]);
 
 describe("W-4 キーで動かす", () => {
   test.each([
@@ -106,8 +107,7 @@ describe("W-4 キーで動かす", () => {
     ["KeyW", 1],
     ["KeyS", 13],
   ])("%s", (code, cell) => {
-    // 真ん中の 4 を、行の番号 2、列の番号 1 に置く
-    start(rows([0, 0, 0, 0], [0, 0, 0, 0], [0, 4, 0, 0]));
+    start(MIDDLE);
     pressAndWait(code);
     expect(shownBoard()[cell]).toBe(4);
   });
@@ -248,5 +248,120 @@ describe("W-16 タイルを滑らかに動かす", () => {
     clock.advance(120);
     expect(answers).toHaveLength(5);
     expect(shownBoard()).toEqual(JSON.parse(answers.at(-1) ?? "").state.board);
+  });
+});
+
+describe("W-5 ドラッグとスワイプで動かす", () => {
+  /** `MIDDLE` の 4 が動いた先のマス */
+  const PLACES = { left: 8, right: 11, up: 1, down: 13 };
+
+  /** @param {string} type @param {number} x @param {number} y @param {PointerEventInit & { on?: Element }} [options] */
+  function point(type, x, y, { on = document.body, ...options } = {}) {
+    const buttons = type === "pointerup" ? 0 : 1;
+    const init = { pointerId: 1, pointerType: "mouse", buttons, clientX: x, clientY: y, ...options };
+    on.dispatchEvent(new PointerEvent(type, { bubbles: true, ...init }));
+  }
+
+  /** 動いた回数。最初の盤は `MIDDLE` とする。 */
+  function countMoves() {
+    let count = 0;
+    start(MIDDLE, {
+      handle: (request) => {
+        count += 1;
+        return handle(request);
+      },
+    });
+    return () => count;
+  }
+
+  describe.each(["mouse", "touch"])("%s", (pointerType) => {
+    test.each(
+      /** @type {const} */ ([
+        ["left", -24, 5],
+        ["right", 24, -5],
+        ["up", 5, -24],
+        ["down", -5, 24],
+        ["right", 30, 30],
+        ["left", -30, 30],
+      ]),
+    )("%s (%i, %i)", (direction, x, y) => {
+      start(MIDDLE);
+      point("pointerdown", 100, 200, { pointerType });
+      point("pointermove", 100 + x, 200 + y, { pointerType });
+      clock.advance(120);
+      expect(shownBoard()[PLACES[direction]]).toBe(4);
+    });
+  });
+
+  test("24 px 動いた時点で 1 回だけ動かし、離すまで次は動かさない", () => {
+    const moves = countMoves();
+    point("pointerdown", 100, 100);
+    point("pointermove", 123, 100);
+    expect(moves()).toBe(0);
+    point("pointermove", 124, 100);
+    expect(moves()).toBe(1);
+    point("pointermove", 200, 100);
+    point("pointermove", 100, 200);
+    expect(moves()).toBe(1);
+    point("pointerup", 100, 200);
+    point("pointermove", 200, 200);
+    expect(moves()).toBe(1);
+    point("pointerdown", 100, 100);
+    point("pointermove", 100, 130);
+    expect(moves()).toBe(2);
+  });
+
+  test("動かさずに離したら、そのあとの動きは数えない", () => {
+    const moves = countMoves();
+    point("pointerdown", 100, 100);
+    point("pointerup", 100, 100);
+    point("pointermove", 200, 100);
+    expect(moves()).toBe(0);
+  });
+
+  test("ブラウザーが操作を取り消したら、そのあとの動きは数えない", () => {
+    const moves = countMoves();
+    point("pointerdown", 100, 100);
+    point("pointercancel", 100, 100);
+    point("pointermove", 200, 100);
+    expect(moves()).toBe(0);
+  });
+
+  test("画面の外でボタンを離していたら、戻ってきたときに動かさない", () => {
+    const moves = countMoves();
+    point("pointerdown", 100, 100);
+    point("pointermove", 200, 100, { buttons: 0 });
+    point("pointermove", 300, 100);
+    expect(moves()).toBe(0);
+  });
+
+  test("2 本目の指は無視し、1 本目の指はそのまま使える", () => {
+    const moves = countMoves();
+    const second = { pointerId: 2, pointerType: "touch" };
+    const first = { pointerType: "touch" };
+    point("pointerdown", 100, 100, first);
+    point("pointerdown", 300, 100, second);
+    point("pointermove", 200, 100, second);
+    point("pointerup", 200, 100, second);
+    expect(moves()).toBe(0);
+    point("pointermove", 100, 140, first);
+    expect(moves()).toBe(1);
+  });
+
+  test.each([1, 2])("マウスの左以外のボタン (%i) は無視する", (button) => {
+    const moves = countMoves();
+    point("pointerdown", 100, 100, { button });
+    point("pointermove", 200, 100);
+    expect(moves()).toBe(0);
+  });
+
+  test("画面のボタンの上から始まった操作は無視する", () => {
+    const moves = countMoves();
+    const button = document.createElement("button");
+    button.append(document.createElement("span"));
+    document.body.append(button);
+    point("pointerdown", 100, 100, { on: /** @type {Element} */ (button.firstElementChild) });
+    point("pointermove", 200, 100);
+    expect(moves()).toBe(0);
   });
 });

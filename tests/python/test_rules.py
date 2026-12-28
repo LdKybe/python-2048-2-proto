@@ -320,6 +320,7 @@ def test_new_game_refuses_bad_draw(bad):
         None,
         {},
         {"op": "undo"},
+        {**move(rows([2, 2, 0, 0])), "op": "undo"},
         {"op": "new", "best": 0},
         {"op": "new", "draws": [draw(), draw()]},
         {"op": "new", "best": 0, "draws": 3},

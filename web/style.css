@@ -1,3 +1,11 @@
+html {
+  /* スワイプで、ページがスクロールしたり拡大したりしないようにする */
+  touch-action: none;
+  overscroll-behavior: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
 body {
   margin: 0;
   background: #0b0b1a;
