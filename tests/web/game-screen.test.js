@@ -10,13 +10,15 @@ import { createClock, createRandom, createStorage, loadRules, openPage } from ".
 let handle;
 /** @type {ReturnType<typeof createClock>} */
 let clock;
+/** @type {ReturnType<typeof installBrowser>} */
+let browser;
 
 beforeAll(async () => {
   handle = await loadRules();
 });
 
 beforeEach(() => {
-  installBrowser();
+  browser = installBrowser();
   clock = createClock();
 });
 
@@ -103,6 +105,22 @@ function shownText(selector) {
   return found.textContent?.replace(/\s+/g, " ").trim();
 }
 
+/** 表示されている演出。合体したマスごとに、番号と粒の数を返す。 */
+function shownBursts() {
+  return [...document.querySelectorAll(".burst")].map((burst) => {
+    const { style } = /** @type {HTMLElement} */ (burst);
+    const row = Number(style.getPropertyValue("--row"));
+    const cell = row * 4 + Number(style.getPropertyValue("--column"));
+    return [cell, burst.querySelectorAll(".particle").length];
+  });
+}
+
+/** 画面の揺れの幅。揺れていなければ null */
+function shownShake() {
+  const game = /** @type {HTMLElement} */ (document.querySelector("#game"));
+  return game.classList.contains("shaking") ? game.style.getPropertyValue("--shake") : null;
+}
+
 const confirmation = () => shownText("dialog");
 const ending = () => shownText('.board [role="alert"]');
 
@@ -178,6 +196,7 @@ describe("W-6 操作の結果を表示する", () => {
     pressAndWait("ArrowLeft");
     expect(shownBoard()).toEqual(rows([2, 4, 0, 0]));
     expect([shownNumber("スコア"), shownNumber("ベストスコア")]).toEqual([10, 12]);
+    expect(shownBursts()).toEqual([]);
   });
 
   test("ルールがエラーを返したら、盤を変えず、記録だけを残す", () => {
@@ -241,6 +260,16 @@ describe("W-16 タイルを滑らかに動かす", () => {
     expect(shownTiles()).toHaveLength(2);
     clock.advance(1);
     expect(shownBoard()).toEqual(rows([2, 0, 4, 2]));
+  });
+
+  test("移動の途中で次の操作をしても、前の演出は 1 回だけ出る", () => {
+    start(rows([2, 2, 0, 0]));
+    press("ArrowLeft");
+    expect(shownBursts()).toEqual([]);
+    press("ArrowRight");
+    expect(shownBursts()).toEqual([[0, 8]]);
+    clock.advance(120);
+    expect(shownBursts()).toEqual([[0, 8]]);
   });
 
   test("動かない操作は、途中の移動を止めない", () => {
@@ -547,5 +576,103 @@ describe("W-8 2048 の達成を祝う", () => {
     expect(celebration()).toBe("");
     clock.advance(5000);
     expect(celebration()).toBe("");
+  });
+});
+
+describe("W-12 合体の演出", () => {
+  test("合体したマスに、数字に合わせた数の粒が出て、時間がたつと消える", () => {
+    start(rows([2, 2, 128, 128], [0, 0, 0, 2]));
+    press("ArrowLeft");
+    expect(shownBursts()).toEqual([]);
+    clock.advance(120);
+    // 4 は 480 ミリ秒、256 は 720 ミリ秒
+    expect(shownBursts()).toEqual([
+      [0, 8],
+      [1, 20],
+    ]);
+    clock.advance(479);
+    expect(shownBursts()).toHaveLength(2);
+    clock.advance(1);
+    expect(shownBursts()).toEqual([[1, 20]]);
+    clock.advance(239);
+    expect(shownBursts()).toHaveLength(1);
+    clock.advance(1);
+    expect(shownBursts()).toEqual([]);
+  });
+
+  test("光の広がり、粒が飛ぶ距離、長さが、数字の強さになる", () => {
+    start(rows([256, 256, 0, 0]));
+    pressAndWait("ArrowLeft");
+    const burst = /** @type {HTMLElement} */ (document.querySelector(".burst"));
+    expect(burst.style.getPropertyValue("--glow")).toBe("44px");
+    expect(burst.style.getPropertyValue("--duration")).toBe("760ms");
+    expect(burst.dataset.value).toBe("512");
+    const ends = [...burst.querySelectorAll(".particle")].map((particle) => {
+      const { style } = /** @type {HTMLElement} */ (particle);
+      return [parseFloat(style.getPropertyValue("--x")), parseFloat(style.getPropertyValue("--y"))];
+    });
+    for (const [x = 0, y = 0] of ends) expect(Math.hypot(x, y)).toBeCloseTo(102, 1);
+    // すべての粒が、違う向きに、均等に広がる
+    expect(new Set(ends.map(String)).size).toBe(22);
+    for (const axis of [0, 1]) {
+      expect(ends.reduce((sum, end) => sum + (end[axis] ?? 0), 0)).toBeCloseTo(0, 1);
+    }
+  });
+
+  test("合体のない操作では出ない", () => {
+    start(rows([0, 2, 0, 512]));
+    pressAndWait("ArrowLeft");
+    expect(shownBursts()).toEqual([]);
+    expect(shownShake()).toBeNull();
+  });
+
+  test("512 で画面が揺れ、時間がたつと止まる", () => {
+    start(rows([256, 256, 0, 0]));
+    pressAndWait("ArrowLeft");
+    expect(shownShake()).toBe("2px");
+    expect(
+      /** @type {HTMLElement} */ (document.querySelector("#game")).style.getPropertyValue("--shake-time"),
+    ).toBe("180ms");
+    clock.advance(179);
+    expect(shownShake()).toBe("2px");
+    clock.advance(1);
+    expect(shownShake()).toBeNull();
+  });
+
+  test("256 では揺れない", () => {
+    start(rows([128, 128, 0, 0]));
+    pressAndWait("ArrowLeft");
+    expect(shownShake()).toBeNull();
+  });
+
+  test("合体が 2 組以上なら、最も大きい数字の揺れを 1 度だけ使う", () => {
+    start(rows([256, 256, 1024, 1024], [2, 2, 0, 0]));
+    pressAndWait("ArrowLeft");
+    expect(shownShake()).toBe("6px");
+    clock.advance(220);
+    expect(shownShake()).toBeNull();
+  });
+
+  test("揺れの途中で次の揺れが始まったら、次の揺れの長さだけ続ける", () => {
+    start(rows([1024, 1024, 0, 0], [256, 256, 0, 0], [0, 0, 512, 0]));
+    pressAndWait("ArrowLeft"); // 2048 と 512 と 512。220 ミリ秒揺れる
+    clock.advance(50);
+    pressAndWait("ArrowUp"); // 512 が 2 枚で 1024。200 ミリ秒揺れる
+    expect(shownShake()).toBe("4px");
+    clock.advance(60);
+    expect(shownShake()).toBe("4px");
+    clock.advance(140);
+    expect(shownShake()).toBeNull();
+  });
+
+  test("「動きを減らす」設定では揺れない。設定は操作のたびに調べる", () => {
+    start(rows([256, 256, 0, 0], [0, 0, 256, 256]));
+    browser.settings.reducedMotion = true;
+    pressAndWait("ArrowLeft");
+    expect(shownShake()).toBeNull();
+    expect(shownBursts()).toHaveLength(2);
+    browser.settings.reducedMotion = false;
+    pressAndWait("ArrowUp"); // 512 が 2 枚で 1024
+    expect(shownShake()).toBe("4px");
   });
 });

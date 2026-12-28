@@ -62,3 +62,70 @@ body {
   place-content: center;
   pointer-events: none;
 }
+
+/* 合体の光と粒 */
+
+.effects {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.burst {
+  position: absolute;
+  width: 25%;
+  height: 25%;
+  display: grid;
+  place-items: center;
+  transform: translate(calc(var(--column) * 100%), calc(var(--row) * 100%));
+}
+
+.burst::before {
+  content: "";
+  position: absolute;
+  inset: 4%;
+  border-radius: 18%;
+  box-shadow: 0 0 var(--glow) currentcolor;
+  animation: glow var(--duration) ease-out forwards;
+}
+
+.particle {
+  grid-area: 1 / 1;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentcolor;
+  animation: fly var(--duration) cubic-bezier(0.1, 0.7, 0.3, 1) forwards;
+}
+
+@keyframes glow {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes fly {
+  to {
+    transform: translate(var(--x), var(--y)) scale(0.3);
+    opacity: 0;
+  }
+}
+
+.shaking {
+  animation: shake var(--shake-time) linear;
+}
+
+@keyframes shake {
+  20% {
+    transform: translate(var(--shake), calc(var(--shake) * -0.5));
+  }
+  40% {
+    transform: translate(calc(var(--shake) * -1), calc(var(--shake) * 0.5));
+  }
+  60% {
+    transform: translate(calc(var(--shake) * 0.6), var(--shake));
+  }
+  80% {
+    transform: translate(calc(var(--shake) * -0.4), calc(var(--shake) * -0.6));
+  }
+}
