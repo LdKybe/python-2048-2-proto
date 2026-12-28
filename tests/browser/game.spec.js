@@ -193,3 +193,56 @@ test.describe("B-2 MicroPython を取得できない", { tag: "@boundary" }, () 
     });
   }
 });
+
+test.describe("B-3 JavaScript のファイルが届かない", { tag: "@boundary" }, () => {
+  // 最初に読み込む main.js と、そこから読み込むファイルのどちらでも、案内を出す
+  for (const file of ["**/main.js", "**/board-view.js"]) {
+    test(`${file} の取得に失敗すると、すぐに案内が出る`, async ({ page }) => {
+      await page.route(file, (route) => route.abort());
+      await page.goto("./");
+      await expect(page.getByRole("alert")).toContainText("読み込みに失敗しました");
+
+      await page.unroute(file);
+      await page.getByRole("button", { name: "もう一度読み込む" }).click();
+      await expect(page.locator(".tile")).toHaveCount(2);
+    });
+  }
+
+  for (const [name, body] of /** @type {const} */ ([
+    ["エラー", "throw new Error('broken');"],
+    ["非同期の処理のエラー", "Promise.reject(new Error('broken'));"],
+  ])) {
+    test(`処理されない${name}が起きると、すぐに案内が出る`, async ({ page }) => {
+      await page.route("**/main.js", (route) =>
+        route.fulfill({ contentType: "text/javascript", body }),
+      );
+      await page.goto("./");
+      await expect(page.getByRole("alert")).toContainText("読み込みに失敗しました");
+    });
+  }
+
+  test("応答が返らないときは、60 秒後に案内が出る", async ({ page }) => {
+    await page.clock.install();
+    await page.route("**/board-view.js", () => {});
+    await page.goto("./", { waitUntil: "commit" });
+    await expect(page.getByRole("status")).toHaveText("読み込み中…");
+
+    await page.clock.runFor(59_000);
+    await expect(page.getByRole("status")).toBeVisible();
+    await page.clock.runFor(1_000);
+    await expect(page.getByRole("alert")).toContainText("読み込みに失敗しました");
+  });
+
+  test("始まったあとは、60 秒を過ぎても、エラーが起きても変わらない", async ({ page }) => {
+    await page.clock.install();
+    await page.goto("./");
+    await expect(page.locator(".tile")).toHaveCount(2);
+
+    await page.clock.runFor(61_000);
+    await page.evaluate(() => {
+      window.dispatchEvent(new ErrorEvent("error"));
+    });
+    await expect(page.locator(".tile")).toHaveCount(2);
+    await expect(page.getByRole("alert")).toBeHidden();
+  });
+});

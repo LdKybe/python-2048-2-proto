@@ -8,6 +8,19 @@
     <style>
 {{STYLE}}
     </style>
+    <script>
+      // 読み込みを見張る。JavaScript のファイルが 1 つも届かなくても案内を出せるように、ここに直接書く
+      {
+        const page = document.documentElement;
+        const fail = () => {
+          if (page.dataset.phase === "loading") page.dataset.phase = "failed";
+        };
+        // ファイルの取得の失敗は window まで伝わらないので、capture で受け取る
+        addEventListener("error", fail, { capture: true });
+        addEventListener("unhandledrejection", fail);
+        setTimeout(fail, 60_000);
+      }
+    </script>
     <script type="module" src="{{APP}}/main.js"></script>
   </head>
   <body>
