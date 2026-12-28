@@ -215,7 +215,7 @@ describe("W-6 操作の結果を表示する", () => {
     start(rows([2, 0, 0, 0]), { handle: broken });
     pressAndWait("ArrowRight");
     expect(shownBoard()).toEqual(rows([2, 0, 0, 0]));
-    expect(log).toHaveBeenCalledWith(expect.any(String), failure);
+    expect(log).toHaveBeenCalledWith(expect.stringContaining("計算に失敗"), failure);
     log.mockRestore();
   });
 
@@ -718,6 +718,7 @@ describe("W-13 効果音", () => {
     expect(browser.tones).toHaveLength(1);
     expect(browser.tones[0]?.frequency).toBeCloseTo(440);
     expect(browser.tones[0]?.seconds).toBeCloseTo(0.12);
+    expect(browser.tones[0]?.wave).toBe("triangle");
     // 音割れしない大きさで始まり、鳴り終わるときに、ほぼ聞こえない大きさになる
     const { from = 0, to = 1, seconds } = browser.tones[0]?.fade ?? {};
     expect(from).toBeGreaterThan(0.05);
@@ -826,8 +827,8 @@ describe("W-7 ベストスコアを保存する", () => {
     expect(saved(storage)).toEqual({ version: 1, best: expected, sound: false });
   });
 
-  test("この版で定義していない項目は残す", () => {
-    const before = { version: 2, best: 1, sound: true, theme: "neon" };
+  test.each([0, 2])("版の番号 %i と、この版で定義していない項目は残す", (version) => {
+    const before = { version, best: 1, sound: true, theme: "neon" };
     const storage = createStorage({ dopa2048: JSON.stringify(before) });
     start(BOARD, { score: 10, best: 10, storage });
     press("ArrowLeft");

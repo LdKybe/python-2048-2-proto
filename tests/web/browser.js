@@ -2,7 +2,7 @@
 
 /** @typedef {{ from: number, to: number, seconds: number }} Fade 音の大きさの、始まりと終わりと、変わる時間 */
 
-/** @typedef {{ frequency: number, seconds: number, fade: Fade }} Tone 出口までつながって、鳴った音 */
+/** @typedef {{ wave: string, frequency: number, seconds: number, fade: Fade }} Tone 出口までつながって、鳴った音 */
 
 /** @typedef {"ready" | "missing" | "refused" | "broken"} Audio */
 
@@ -69,7 +69,12 @@ function audioContextClass(tones, contexts, audio) {
         stop(at = 0) {
           const gain = oscillator.next;
           if (gain?.next !== destination) return;
-          tones.push({ frequency: frequency.value, seconds: at - startedAt, fade: gain.fade });
+          tones.push({
+            wave: oscillator.type,
+            frequency: frequency.value,
+            seconds: at - startedAt,
+            fade: gain.fade,
+          });
         },
       });
       return oscillator;

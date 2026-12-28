@@ -64,7 +64,7 @@ describe("W-2 失敗したら案内を出す", () => {
     const { page, done } = start({ fetchParts: () => Promise.reject(reason) });
     await done;
     expect(page.dataset.phase).toBe("failed");
-    expect(log).toHaveBeenCalledWith(expect.any(String), reason);
+    expect(log).toHaveBeenCalledWith(expect.stringContaining("始められませんでした"), reason);
 
     const notice = page.querySelector('.failed[role="alert"]');
     expect(notice?.textContent?.replace(/\s+/g, " ").trim()).toBe(
@@ -111,7 +111,9 @@ describe("W-3 保存した記録と設定で始める", () => {
   ])("%s", async (_, saved, expectedBest, expectedSound) => {
     const storage = createStorage();
     if (saved !== null) storage.setItem("dopa2048", saved);
-    await start({ storage }).done;
+    const { page, done } = start({ storage });
+    await done;
+    expect(page.dataset.phase).toBe("playing");
     expect([best(), sound()]).toEqual([expectedBest, expectedSound]);
   });
 

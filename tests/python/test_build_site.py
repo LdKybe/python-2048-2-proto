@@ -1,6 +1,7 @@
 """配信するファイルの組み立てのテスト。一時フォルダーに小さなリポジトリを作り、本物のファイルを書く。"""
 
-import subprocess
+import runpy
+import shutil
 import sys
 from pathlib import Path
 
@@ -47,7 +48,7 @@ def app_folder(files: dict[str, str]) -> str:
 # S-1
 
 
-def test_build_collects_every_file_and_repeats_the_same_result(tmp_path):
+def test_build_collects_every_file_and_repeats_the_same_result(tmp_path, monkeypatch):
     make_repository(tmp_path)
     files = build(tmp_path)
     app = app_folder(files)
@@ -68,6 +69,17 @@ def test_build_collects_every_file_and_repeats_the_same_result(tmp_path):
     assert build_site.main(["--root", str(tmp_path), "--out", str(other)]) == 0
     assert contents(other) == files
 
+    # コマンドとして実行する。リポジトリの場所は、スクリプトの場所から決まる
+    script = tmp_path / "scripts/build_site.py"
+    script.parent.mkdir()
+    shutil.copyfile(build_site.__file__, script)
+    command = tmp_path / "command"
+    monkeypatch.setattr(sys, "argv", [str(script), "--out", str(command)])
+    with pytest.raises(SystemExit) as ended:
+        runpy.run_path(str(script), run_name="__main__")
+    assert ended.value.code == 0
+    assert contents(command) == files
+
 
 def test_changed_file_changes_the_result(tmp_path):
     make_repository(tmp_path)
@@ -80,8 +92,14 @@ def test_changed_file_changes_the_result(tmp_path):
     ]:
         (tmp_path / changed).write_text(SOURCES[changed] + "2")
         names.append(app_folder(build(tmp_path)))
+    # 長さが同じ内容と、ファイルの名前だけの変更
+    script = tmp_path / "web/js/app.js"
+    script.write_text(script.read_text().upper())
+    names.append(app_folder(build(tmp_path)))
+    script.rename(script.with_name("apq.js"))
+    names.append(app_folder(build(tmp_path)))
     # 前回のフォルダーは残らず、名前は毎回変わる
-    assert len(set(names)) == 5
+    assert len(set(names)) == 7
 
     before = build(tmp_path)["index.html"]
     (tmp_path / "web/style.css").write_text("body { color: #000 }")
@@ -117,32 +135,8 @@ def test_build_stops_without_touching_anything(tmp_path, capsys):
             (out / foreign).parent.rmdir()
     assert build(tmp_path) == before
 
-
-def test_build_refuses_an_output_that_is_a_file(tmp_path, capsys):
-    make_repository(tmp_path)
-    out = tmp_path / "dist"
+    shutil.rmtree(out)
     out.write_text("mine")
     assert build_site.main(["--root", str(tmp_path)]) == 1
     assert str(out) in capsys.readouterr().err
     assert out.read_text() == "mine"
-
-
-def test_folder_name_changes_with_same_length_content_and_with_file_names(tmp_path):
-    make_repository(tmp_path)
-    script = tmp_path / "web/js/app.js"
-    names = [app_folder(build(tmp_path))]
-    script.write_text("// APP")
-    names.append(app_folder(build(tmp_path)))
-    script.rename(script.with_name("apq.js"))
-    names.append(app_folder(build(tmp_path)))
-    assert len(set(names)) == 3
-
-
-def test_command_line_reports_the_result_as_the_exit_code(tmp_path):
-    make_repository(tmp_path)
-    command = [sys.executable, build_site.__file__, "--root", str(tmp_path)]
-    assert subprocess.run(command, check=False, timeout=60).returncode == 0
-    assert (tmp_path / "dist/index.html").is_file()
-    (tmp_path / "web/js/main.js").unlink()
-    failed = subprocess.run(command, check=False, timeout=60, capture_output=True)
-    assert failed.returncode == 1
