@@ -1,7 +1,7 @@
 id: 'Q-13'
 interview: 'dopa2048'
 title: '読み込みのやり直しと、通信なしで遊べる機能'
-status: open
+status: settled
 select: multiple
 background: |
   決めたいこと: 読み込みに失敗したときにやり直す機能と、通信なしで遊べる機能を加えるか。
@@ -27,9 +27,9 @@ choices:
 recommendation: |
   A。失敗したときに、読み込み中の画面のまま止まるのを防げます。B は完成後でも加えられるので、今回は勧めません。
 answer:
-  selected: []
+  selected: [A]
   text: ''
-conclusion: ''
+conclusion: '読み込みに失敗したら、案内と「もう一度読み込む」ボタンを出し、通信なしで遊べる機能は付けない。'
 affects: ''
 changed_by: ''
 history: []

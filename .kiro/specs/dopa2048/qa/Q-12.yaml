@@ -1,7 +1,7 @@
 id: 'Q-12'
 interview: 'dopa2048'
 title: '効果音は最初から鳴らすか'
-status: open
+status: settled
 select: single
 background: |
   決めたいこと: 初めて遊ぶとき、効果音をオンとオフのどちらにしておくか。
@@ -26,9 +26,9 @@ choices:
 recommendation: |
   A。スマートフォンでは、外出先で開くことも多いためです。音を出したい人は、ボタンを 1 回押すだけで済みます。
 answer:
-  selected: []
+  selected: [B]
   text: ''
-conclusion: ''
+conclusion: '効果音は、最初からオンにする。'
 affects: ''
 changed_by: ''
 history: []
