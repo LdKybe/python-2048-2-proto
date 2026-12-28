@@ -122,17 +122,29 @@ function isWholePageVisible(page) {
   });
 }
 
-/** 完了の条件にある 3 つと、小さいスマートフォン、低くて狭い横向きの画面 */
+/** 完了の条件にある 3 つ、読みやすさを保証する最小の 3 つ、そのほかの小さい画面 */
 const SIZES = [
   { width: 360, height: 640 },
   { width: 667, height: 375 },
   { width: 1280, height: 720 },
+  { width: 320, height: 400 },
+  { width: 480, height: 320 },
+  { width: 568, height: 232 },
+  { width: 512, height: 384 },
+  { width: 640, height: 280 },
   { width: 320, height: 568 },
   { width: 640, height: 480 },
 ];
 
-/** 本物のルールで、決まった盤から始める。 @param {Page} page @param {number[]} board */
-async function openBoard(page, board) {
+/** 本物の時計で動く `clock` */
+const REAL_CLOCK =
+  "{ setTimeout: (run, ms) => setTimeout(run, ms), clearTimeout: (id) => clearTimeout(id) }";
+
+/**
+ * 本物のルールで、決まった盤から始める。
+ * @param {Page} page @param {number[]} board @param {string} [clock] `clock` に渡す JavaScript の式
+ */
+async function openBoard(page, board, clock = REAL_CLOCK) {
   const first = {
     state: { board, score: 0, best: 0 },
     over: false,
@@ -150,7 +162,7 @@ async function openBoard(page, board) {
       first: ${JSON.stringify(first)},
       settings: { best: 0, sound: false },
       storage: localStorage,
-      clock: { setTimeout: (run, ms) => setTimeout(run, ms), clearTimeout: (id) => clearTimeout(id) },
+      clock: ${clock},
       random: Math.random,
     });
     document.documentElement.dataset.phase = "playing";`;
@@ -182,8 +194,7 @@ test.describe("B-5 見た目", { tag: "@boundary" }, () => {
 });
 
 test.describe("B-5 演出のあいだ", { tag: "@boundary" }, () => {
-  // 512×384 では、数字は 16 px より小さくなるが、画面には収まる
-  for (const viewport of [...SIZES, { width: 512, height: 384 }]) {
+  for (const viewport of SIZES) {
     test(`${viewport.width}×${viewport.height} で、合体の演出がページからはみ出さない`, async ({ page }) => {
       await page.setViewportSize(viewport);
       const row = [0, 0, 1024, 1024];
@@ -219,6 +230,96 @@ test.describe("B-5 演出のあいだ", { tag: "@boundary" }, () => {
         .map((one) => [one.transitionProperty, one.effect?.getComputedTiming().duration]);
     });
     expect(moving).toEqual([["translate", 120]]);
+  });
+});
+
+test.describe("B-6 続けて起きる演出", { tag: "@boundary" }, () => {
+  /**
+   * 左に動かして 2048 を作り、その演出が `at` ミリ秒まで進んだところで、上に動かした演出を始める。
+   * 時計と演出をページの中で同時に進めるので、実際の時間には左右されない。
+   * @param {Page} page @param {number[]} board @param {string} selector 演出の付く要素 @param {number} at
+   */
+  async function overlap(page, board, selector, at) {
+    await page.addInitScript(() => {
+      let now = 0;
+      let lastId = 0;
+      /** @type {Map<number, { at: number, run: () => void }>} */
+      const timers = new Map();
+      Object.assign(window, {
+        testClock: {
+          setTimeout(/** @type {() => void} */ run, /** @type {number} */ ms) {
+            timers.set((lastId += 1), { at: now + ms, run });
+            return lastId;
+          },
+          clearTimeout: (/** @type {number} */ id) => timers.delete(id),
+          advance(/** @type {number} */ ms) {
+            now += ms;
+            for (const [id, timer] of [...timers].sort(([, a], [, b]) => a.at - b.at)) {
+              if (timer.at <= now && timers.delete(id)) timer.run();
+            }
+          },
+        },
+      });
+    });
+    await openBoard(page, board, "window.testClock");
+    return page.evaluate(
+      ([target, elapsed]) => {
+        const { testClock } = /** @type {any} */ (window);
+        const element = /** @type {HTMLElement} */ (document.querySelector(target));
+        const press = (/** @type {string} */ code) =>
+          document.body.dispatchEvent(new KeyboardEvent("keydown", { code, bubbles: true }));
+        const look = () => {
+          const [animation] = element.getAnimations();
+          return {
+            state: animation?.playState,
+            time: Number(animation?.currentTime),
+            duration: animation?.effect?.getComputedTiming().duration,
+          };
+        };
+        const goTo = (/** @type {number} */ time) => {
+          for (const one of element.getAnimations()) one.currentTime = time;
+          return Number(getComputedStyle(element).opacity);
+        };
+
+        press("ArrowLeft");
+        testClock.advance(120);
+        // 次の操作は、タイルが動く 120 ミリ秒だけ前に始める
+        testClock.advance(elapsed - 120);
+        press("ArrowUp");
+        goTo(elapsed);
+        const before = look();
+        testClock.advance(120);
+        const after = look();
+        const { duration } = after;
+        const middle = goTo(Number(duration) / 2);
+        testClock.advance(Number(duration) - 1);
+        const nearEnd = [element.className, element.textContent];
+        testClock.advance(1);
+        const end = [element.className, element.textContent];
+        return { before, after, middle, nearEnd, end };
+      },
+      /** @type {const} */ ([selector, at]),
+    );
+  }
+
+  test("達成の表示の途中で次の 2048 ができると、最初から 2 秒見せる", async ({ page }) => {
+    const board = [1024, 1024, 0, 0, 512, 512, 0, 0, 1024, 0, 0, 0, 0, 0, 0, 0];
+    const seen = await overlap(page, board, ".celebration", 1500);
+    expect(seen.before).toEqual({ state: "running", time: 1500, duration: 2000 });
+    expect(seen.after).toEqual({ state: "running", time: 0, duration: 2000 });
+    expect(seen.middle).toBe(1);
+    expect(seen.nearEnd[1]).toBe("2048 達成！");
+    expect(seen.end[1]).toBe("");
+  });
+
+  test("揺れの途中で次の揺れが始まると、最初から次の長さだけ揺れる", async ({ page }) => {
+    // 2048 は 220 ミリ秒、次の 1024 は 200 ミリ秒
+    const board = [1024, 1024, 0, 0, 512, 0, 0, 0, 512, 0, 0, 0, 0, 0, 0, 0];
+    const seen = await overlap(page, board, "#game", 200);
+    expect(seen.before).toEqual({ state: "running", time: 200, duration: 220 });
+    expect(seen.after).toEqual({ state: "running", time: 0, duration: 200 });
+    expect(seen.nearEnd[0]).toBe("shaking");
+    expect(seen.end[0]).toBe("");
   });
 });
 
@@ -390,8 +491,18 @@ test.describe("B-2 MicroPython を取得できない", { tag: "@boundary" }, () 
         // 中身は正しいままで、状態だけを変える
         return route.fulfill({ response: await route.fetch(), status: 500 });
       });
+      /** @type {string[]} */
+      const errors = [];
+      page.on("console", (message) => {
+        if (message.type() === "error") errors.push(message.text());
+      });
       await page.goto("./");
       await expectOnlyFailure(page);
+      if (!fail.abort) {
+        // ブラウザーが自動で出すエラーには、ファイルの URL がない
+        const reasons = errors.filter((text) => /dopa2048_rules\.py.*500/.test(text));
+        expect(reasons).toHaveLength(1);
+      }
 
       await page.unroute(file);
       await page.getByRole("button", { name: "もう一度読み込む" }).click();

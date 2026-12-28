@@ -53,9 +53,11 @@ export function createCelebration(part, clock) {
 
   return {
     hide,
-    /** 表示する。表示の途中なら、消えるまでの時間を数え直す。 */
+    /** 表示する。表示の途中なら、最初からやり直す。 */
     show() {
       hide();
+      // 消えた状態を 1 度計算させる。させないと、アニメーションが最初からにならない
+      void part("celebration").offsetWidth;
       part("celebration").textContent = "2048 達成！";
       timer = clock.setTimeout(hide, CELEBRATION_MS);
     },

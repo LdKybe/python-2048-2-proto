@@ -56,6 +56,9 @@ export function createEffects(layer, screen, clock) {
     clock.clearTimeout(shakeTimer);
     screen.style.setProperty("--shake", `${shakePx}px`);
     screen.style.setProperty("--shake-time", `${shakeMs}ms`);
+    screen.classList.remove("shaking");
+    // 止まった状態を 1 度計算させる。させないと、アニメーションが最初からにならない
+    void screen.offsetWidth;
     screen.classList.add("shaking");
     shakeTimer = clock.setTimeout(() => screen.classList.remove("shaking"), shakeMs);
   }
