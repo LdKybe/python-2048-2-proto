@@ -1,0 +1,10 @@
+name = "models"
+defaultTargets = ["Models", "dopa2048-oracle"]
+
+[[lean_lib]]
+name = "Models"
+globs = ["Models.dopa2048.Defs", "Models.dopa2048.Statements", "Models.dopa2048.Proofs"]
+
+[[lean_exe]]
+name = "dopa2048-oracle"
+root = "Models.dopa2048.Oracle"

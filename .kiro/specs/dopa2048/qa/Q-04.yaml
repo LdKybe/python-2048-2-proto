@@ -1,0 +1,34 @@
+id: 'Q-04'
+interview: 'dopa2048'
+title: 'タイルを動かす操作'
+status: settled
+select: single
+background: |
+  決めたいこと: タイルを動かすために、どの操作を使えるようにするか。
+
+  今の状態:
+  - PC とスマートフォンの両方で、上下左右に動かせるようにする。
+  - スワイプは、画面を指でなぞる操作。
+  - WASD キーは、上・左・下・右の代わりに使う W・A・S・D の 4 つのキー。
+question: |
+  どの操作でタイルを動かせるようにしますか。
+why: |
+  遊ぶときの持ち方や手の置き方と、動作確認の量が変わります。
+choices:
+- id: A
+  recommended: false
+  text: |
+    PC は矢印キー、スマートフォンはスワイプ。覚えやすい。PC でマウスだけでは遊べない。
+- id: B
+  recommended: true
+  text: |
+    A に加え、PC で WASD キーとマウスのドラッグも使える。動作確認が少し増える。
+recommendation: |
+  B。左手だけでもマウスだけでも遊べます。増える作業はわずかです。
+answer:
+  selected: [B]
+  text: ''
+conclusion: 'タイルは、PC では矢印キー、WASD キー、マウスのドラッグで、スマートフォンではスワイプで動かす。'
+affects: 'requirements 2.2-2.4'
+changed_by: ''
+history: []

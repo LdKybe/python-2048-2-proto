@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ja" data-phase="loading">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b0b1a" />
+    <title>dopa2048</title>
+    <style>
+{{STYLE}}
+    </style>
+    <script>
+      // 読み込みを見張る。JavaScript のファイルが 1 つも届かなくても案内を出せるように、ここに直接書く
+      {
+        const page = document.documentElement;
+        const fail = () => {
+          if (page.dataset.phase === "loading") page.dataset.phase = "failed";
+        };
+        // ファイルの取得の失敗は window まで伝わらないので、capture で受け取る
+        addEventListener("error", fail, { capture: true });
+        addEventListener("unhandledrejection", fail);
+        setTimeout(fail, 60_000);
+      }
+    </script>
+    <script type="module" src="{{APP}}/main.js"></script>
+  </head>
+  <body>
+    <div class="notice loading" role="status">読み込み中…</div>
+    <div class="notice failed" role="alert">
+      <p>読み込みに失敗しました</p>
+      <p>通信の状態を確かめて、もう一度お試しください。</p>
+      <button type="button" class="primary" id="reload">もう一度読み込む</button>
+    </div>
+    <main id="game">
+      <header>
+        <h1>dopa<span>2048</span></h1>
+        <div class="scores">
+          <div class="score" role="group" aria-label="スコア">
+            <span>スコア</span>
+            <span data-part="score">0</span>
+          </div>
+          <div class="score" role="group" aria-label="ベストスコア">
+            <span>ベストスコア</span>
+            <span data-part="best">0</span>
+          </div>
+        </div>
+        <div class="tools">
+          <button type="button" data-part="sound" aria-pressed="false">
+            効果音 <span data-part="sound-state">オフ</span>
+          </button>
+          <button type="button" data-part="restart">最初からやり直す</button>
+        </div>
+      </header>
+      <div class="stage">
+        <div class="board" role="group" aria-label="盤">
+          <div class="cells" aria-hidden="true">
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+          </div>
+          <div class="tiles" data-part="tiles"></div>
+          <div class="effects" data-part="effects" aria-hidden="true"></div>
+          <p class="celebration" role="status" data-part="celebration"></p>
+          <div class="ending" role="alert" data-part="ending" hidden>
+            <p>ゲーム終了</p>
+            <p>スコア <span data-part="ending-score">0</span></p>
+            <button type="button" class="primary" data-part="ending-restart">もう一度遊ぶ</button>
+          </div>
+        </div>
+      </div>
+      <dialog data-part="confirm" aria-labelledby="confirm-title" aria-describedby="confirm-text">
+        <p id="confirm-title">最初からやり直しますか？</p>
+        <p id="confirm-text">今の盤とスコアは消えます。</p>
+        <div class="choices">
+          <button type="button" data-part="confirm-restart">やり直す</button>
+          <button type="button" class="primary" data-part="confirm-continue" autofocus>続ける</button>
+        </div>
+      </dialog>
+    </main>
+    <script>
+      // JavaScript のファイルが届かなくても使えるように、ここに直接書く
+      document.getElementById("reload").addEventListener("click", () => location.reload());
+    </script>
+  </body>
+</html>

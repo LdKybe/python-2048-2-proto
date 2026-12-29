@@ -1,0 +1,43 @@
+[project]
+name = "dopa2048"
+version = "1.0.0"
+description = "ブラウザーで遊べる 2048"
+requires-python = "==3.13.*"
+dependencies = []
+
+[dependency-groups]
+dev = ["pytest==9.2.0", "pytest-cov==7.1.0", "ruff==0.17.8"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests/python"]
+pythonpath = ["rules", "scripts"]
+addopts = ["--strict-markers"]
+markers = ["boundary: 別のプロセスの起動や、本物のファイルへの書き込みを行うテスト"]
+
+[tool.coverage.run]
+branch = false
+source = ["rules", "scripts"]
+
+[tool.coverage.xml]
+output = "reports/python/coverage.xml"
+
+[tool.ruff]
+target-version = "py313"
+line-length = 100
+extend-exclude = ["node_modules", ".stryker-tmp"]
+
+[tool.ruff.lint]
+preview = true
+explicit-preview-rules = true
+extend-select = ["I", "B", "UP", "C901", "PLR0913", "PLR0915", "PLR1702"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.ruff.lint.pylint]
+max-args = 5
+max-statements = 50
+max-nested-blocks = 5

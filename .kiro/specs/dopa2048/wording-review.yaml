@@ -1,0 +1,18 @@
+qa/Q-01.yaml: { hash: c30a27a2838f9a08825e82a30b5e90d2c1630694, reviews: 2, by: reader }
+qa/Q-02.yaml: { hash: debdedf75fa1b0023502a3337ac231d4abf31ec2, reviews: 2, by: reader }
+qa/Q-03.yaml: { hash: 9bdb53220d77ef96aa31cd7f911f6943caf4a968, reviews: 2, by: reader }
+qa/Q-04.yaml: { hash: b8f1ba84fe81a6f2a7273f88fb59d75166b933dd, reviews: 2, by: reader, kept: ['印: 「矢印キー」の一部で、一般的な語'] }
+qa/Q-05.yaml: { hash: 075622ea0bc2239083ce19b26e99283a9d47afa8, reviews: 2, by: reader }
+qa/Q-06.yaml: { hash: 6838cf3fd000ded3ebce6166e9be14d3fb65188c, reviews: 2, by: reader, kept: ['印: 「印象」の一部で、一般的な語'] }
+qa/Q-07.yaml: { hash: 710b48bc156953aed7b2b255e799c7bc173d0707, reviews: 2, by: reader, kept: ['印: 「印象」の一部で、一般的な語'] }
+qa/Q-08.yaml: { hash: b6a47523b5608d172061bed4dcc284ae0baf6a20, reviews: 2, by: reader }
+qa/Q-09.yaml: { hash: 9907f8c3175aa30f1ee7ca8ad91a10e185ec83db, reviews: 2, by: reader }
+qa/Q-10.yaml: { hash: 3c9e3e7bd78ae0f4b22195cc69203a910da48a74, reviews: 2, by: reader }
+qa/Q-11.yaml: { hash: c4b595c5fa25d6ee11b435be03cc23ff78c2b98f, reviews: 2, by: reader }
+qa/Q-12.yaml: { hash: 35f0e180e4ecc04131e87f882d2e22aca3a222e8, reviews: 2, by: reader }
+qa/Q-13.yaml: { hash: 255bc2189689cb0115e0c0f4e6d70b1bbafee09d, reviews: 2, by: reader }
+brief.md: { hash: f319e0af96bf0ab0b95167a9ba7c72b4cecac8ef, reviews: 2, by: reader }
+requirements.md: { hash: 73987727665e68cebe44a0c9e08c889abb113218, reviews: 2, by: reader }
+research.md: { hash: 109d6ada984509199dbec4b24d479800d5a04ee1, reviews: 1, by: reader }
+design.md: { hash: 922fbffbee91444ad2089232e5b13dbda56c9c18, reviews: 2, by: reader }
+tasks.md: { hash: a14d1e82fefd497c01fdc8cbc4645da8f35f7b9d, reviews: 2, by: reader }

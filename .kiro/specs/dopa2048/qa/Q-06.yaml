@@ -1,0 +1,38 @@
+id: 'Q-06'
+interview: 'dopa2048'
+title: '見た目の雰囲気'
+status: settled
+select: single
+background: |
+  決めたいこと: 独自のデザインを、どのような雰囲気にするか。
+
+  今の状態:
+  - 見た目は独自のデザインにし、名前は「dopa2048」とする。
+  - 元の 2048 は、ベージュの背景に茶色やオレンジのタイル。
+  - どの雰囲気でも、数字の読みやすさと、スマートフォンでの見やすさは保つ。
+question: |
+  どの雰囲気のデザインにしますか。
+why: |
+  背景、タイル、文字など、画面全体の色と形が変わります。
+choices:
+- id: A
+  recommended: true
+  text: |
+    暗い背景に、光るネオン色のタイル。華やかで目立つ。明るい屋外では少し見づらい。
+- id: B
+  recommended: false
+  text: |
+    明るい背景に、お菓子のようにカラフルで丸いタイル。親しみやすい。子ども向けに見えやすい。
+- id: C
+  recommended: false
+  text: |
+    色数を抑えた、静かで洗練された画面。長く遊んでも目が疲れにくい。派手さはない。
+recommendation: |
+  A。名前の「dopa」は、快感や意欲に関わる脳内の物質「ドーパミン」から取ったものと受け取りました。その印象に最も合います。
+answer:
+  selected: [A]
+  text: ''
+conclusion: '見た目は、暗い背景に、光るネオン色のタイルにする。'
+affects: 'requirements 5.2, 5.3'
+changed_by: ''
+history: []

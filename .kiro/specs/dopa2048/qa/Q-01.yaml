@@ -1,0 +1,39 @@
+id: 'Q-01'
+interview: 'dopa2048'
+title: 'Python をどこで動かすか'
+status: settled
+select: single
+background: |
+  決めたいこと: ゲームの計算をする Python を、どこで動かすか。
+
+  今の状態:
+  - Python で作ることは決まっている。
+  - ブラウザーは、そのままでは Python を実行できない。
+  - Python の実行環境を読み込めば、ブラウザーの中でも動かせる。読み込む量は約 6 MB。
+  - どの方法でも、画面の表示には HTML、CSS、JavaScript を使う。
+question: |
+  Python をどこで動かしますか。
+why: |
+  開くときの待ち時間、操作への反応の速さ、サーバーの要否が変わります。
+choices:
+- id: A
+  recommended: true
+  text: |
+    ブラウザーの中。サーバーの管理は不要で、反応も速い。最初に開くときに数秒以上待つ。
+- id: B
+  recommended: false
+  text: |
+    サーバー。すぐに開ける。タイルを動かすたびに通信するので、反応が遅れやすい。サーバーの管理が必要。
+- id: C
+  recommended: false
+  text: |
+    サーバーでページを配信するだけ。開くのも反応も速い。計算は JavaScript で作り、Python はほぼ使わない。
+recommendation: |
+  A。ゲームの計算を Python で作れて、タイルを動かすたびの通信も要りません。待ち時間が長いのは主に初回で、その間は読み込み中の画面を出します。
+answer:
+  selected: [A]
+  text: ''
+conclusion: 'ゲームの計算をする Python は、ブラウザーの中で動かす。'
+affects: 'brief: Approach; requirements 1.3'
+changed_by: ''
+history: []
